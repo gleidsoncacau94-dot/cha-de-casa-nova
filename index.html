@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Vamos nos casar! — Chá de Casa Nova</title>
-<meta name="description" content="Vamos nos casar! E queremos compartilhar esse momento tão especial com pessoas queridas. Veja nossa lista de presentes do Chá de Casa Nova.">
-<meta property="og:title" content="Vamos nos casar! — Chá de Casa Nova">
-<meta property="og:image" content="https://gleidsoncacau94-dot.github.io/cha-de-casa-nova/convite.jpg">
+<title>Nosso Chá de Casa Nova — Lista de Presentes</title>
+<meta name="description" content="Uma nova história está começando. Veja nossa lista de presentes do Chá de Casa Nova e escolha o seu.">
+<meta property="og:title" content="Nosso Chá de Casa Nova — Lista de Presentes">
+<meta property="og:image" content="https://gleidsoncacau94-dot.github.io/cha-de-casa-nova/monograma.jpg">
 <meta property="og:url" content="https://gleidsoncacau94-dot.github.io/cha-de-casa-nova/">
 <meta property="og:description" content="Estamos preparando nosso cantinho com muito carinho. Veja nossa lista de presentes.">
 <meta property="og:type" content="website">
@@ -53,28 +53,37 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 .btn-pequeno{padding:9px 18px;min-height:40px;font-size:.7rem}
 
-/* ---------- hero (convite) ---------- */
-.hero{position:relative;overflow:hidden;text-align:center;padding:64px 22px 84px;
+/* ---------- hero: arte do convite, frases próprias do chá ---------- */
+.hero{position:relative;overflow:hidden;text-align:center;
+  padding:clamp(138px,36vw,215px) 22px clamp(128px,32vw,195px);
   background:
-    radial-gradient(ellipse 70% 46% at 96% -6%,rgba(190,214,186,.55),transparent 68%),
-    radial-gradient(ellipse 62% 42% at -8% 104%,rgba(190,214,186,.5),transparent 68%),
+    radial-gradient(ellipse 78% 46% at 104% -8%,rgba(168,196,166,.62),transparent 70%),
+    radial-gradient(ellipse 70% 44% at -10% 108%,rgba(168,196,166,.58),transparent 70%),
+    radial-gradient(ellipse 46% 30% at 88% 22%,rgba(169,198,201,.28),transparent 72%),
     #fff}
-.hero-floral{position:absolute;width:min(430px,72vw);pointer-events:none;mix-blend-mode:multiply;user-select:none}
-.hero-floral-topo{top:0;left:0;
-  -webkit-mask-image:radial-gradient(ellipse 96% 96% at 0 0,#000 36%,transparent 56%);
-          mask-image:radial-gradient(ellipse 96% 96% at 0 0,#000 36%,transparent 56%)}
-.hero-floral-base{bottom:0;right:0;
-  -webkit-mask-image:radial-gradient(ellipse 96% 96% at 100% 100%,#000 36%,transparent 56%);
-          mask-image:radial-gradient(ellipse 96% 96% at 100% 100%,#000 36%,transparent 56%)}
-.hero-conteudo{position:relative;z-index:1;max-width:820px;margin:0 auto;padding-top:34px}
-.hero h1{font-family:var(--script);font-weight:400;color:var(--folha);
-  font-size:clamp(3.6rem,14vw,7rem);line-height:1.08;margin:0}
+@media(min-width:760px){.hero{padding-top:178px;padding-bottom:158px}}
+.hero-floral{position:absolute;width:min(680px,90vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;z-index:0;
+  filter:saturate(1.1) contrast(1.04)}
+.hero-floral-topo{top:0;left:0}
+.hero-floral-base{bottom:0;right:0}
+/* recortes contêm fragmentos de texto nas bordas internas: o clip-path
+   mantém só o arranjo floral, a máscara só suaviza a borda interna */
+.arte-topo{clip-path:polygon(0 0,100% 0,100% 15%,72% 19%,48% 26%,37% 37%,31% 51%,26% 67%,21% 83%,17% 100%,0 100%);
+  -webkit-mask-image:radial-gradient(ellipse 125% 125% at 0 0,#000 70%,transparent 97%);
+          mask-image:radial-gradient(ellipse 125% 125% at 0 0,#000 70%,transparent 97%)}
+.arte-base{clip-path:polygon(100% 0,100% 100%,0 100%,0 89%,17% 83%,33% 77%,47% 67%,57% 53%,65% 39%,73% 25%,83% 11%,92% 0);
+  -webkit-mask-image:radial-gradient(ellipse 125% 125% at 100% 100%,#000 70%,transparent 97%);
+          mask-image:radial-gradient(ellipse 125% 125% at 100% 100%,#000 70%,transparent 97%)}
+.hero-conteudo{position:relative;z-index:1;max-width:780px;margin:0 auto;
+  text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 22px rgba(255,255,255,.96),0 0 46px rgba(255,255,255,.92)}
 .hero-sub{font-family:var(--serif);text-transform:uppercase;letter-spacing:.42em;text-indent:.42em;
-  font-size:clamp(.82rem,3vw,1.05rem);font-weight:500;color:var(--olive-dark);margin-top:14px}
-.hero .anfitrioes{font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,4.5vw,2rem);color:var(--folha);margin-top:16px}
-.hero-mensagem{max-width:660px;margin:30px auto 0;font-family:var(--serif);text-transform:uppercase;
-  letter-spacing:.13em;line-height:2.05;font-size:clamp(.84rem,2.7vw,1rem);font-weight:500;color:var(--folha)}
-.hero-monograma{width:158px;margin:34px auto 0;mix-blend-mode:multiply}
+  font-size:clamp(.78rem,3vw,.98rem);font-weight:600;color:var(--folha);margin:0}
+.hero h1{font-family:var(--script);font-weight:400;color:var(--folha);
+  font-size:clamp(3.9rem,15vw,7.2rem);line-height:1.06;margin:12px 0 0}
+.hero-monograma{width:clamp(210px,56vw,280px);margin:16px auto 2px;mix-blend-mode:multiply}
+.hero .anfitrioes{font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,4.5vw,2rem);color:var(--folha);margin-top:14px}
+.hero-mensagem{max-width:660px;margin:26px auto 0;font-family:var(--serif);text-transform:uppercase;
+  letter-spacing:.14em;line-height:2.05;font-size:clamp(.86rem,2.8vw,1.02rem);font-weight:500;color:var(--folha)}
 .hero-foto{width:min(380px,84vw);margin:34px auto 0}
 .hero-foto img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px;box-shadow:var(--sombra);border:1px solid var(--linha)}
 .hero-detalhes{margin:30px auto 0;display:flex;flex-direction:column;gap:6px;color:var(--olive-dark);
@@ -82,7 +91,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .hero-detalhes .data{font-size:1.3rem;font-weight:600;text-transform:capitalize;letter-spacing:.04em}
 .hero-detalhes a{text-decoration:none;border-bottom:1px dotted var(--salvia)}
 .hero-detalhes a:hover{color:var(--folha)}
-.hero-acoes{margin-top:38px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero-acoes{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero-acoes .btn{min-height:58px;padding:17px 38px;font-size:.88rem}
+.hero-rolar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:18px auto 0;
+  border-radius:50%;color:var(--salvia);text-decoration:none;animation:hero-rolar 2.2s ease-in-out infinite}
+.hero-rolar svg{width:24px;height:24px}
+.hero-rolar:hover{color:var(--folha)}
+@keyframes hero-rolar{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(7px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-rolar{animation:none}}
 .contagem{margin:26px auto 0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .contagem-item{background:rgba(255,255,255,.85);border:1px solid var(--linha);border-radius:var(--raio);min-width:74px;padding:12px 8px 9px}
 .contagem-item b{display:block;font-family:var(--serif);font-weight:600;font-size:1.9rem;line-height:1;color:var(--folha)}
@@ -90,10 +106,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .contagem-titulo{margin-top:40px}
 
 /* ---------- lista ---------- */
-.lista-secao{max-width:1180px;margin:0 auto;padding:56px 16px 36px;scroll-margin-top:0;position:relative;
-  background:radial-gradient(ellipse 60% 300px at 100% 0,rgba(190,214,186,.35),transparent 70%)}
-@media(min-width:760px){.lista-secao{padding:64px 20px 40px}}
-.lista-cabecalho{text-align:center;max-width:680px;margin:0 auto}
+.lista-secao{max-width:1180px;margin:0 auto;padding:72px 16px 36px;scroll-margin-top:0;position:relative;
+  background:
+    radial-gradient(ellipse 62% 340px at 100% 0,rgba(190,214,186,.42),transparent 72%),
+    radial-gradient(ellipse 58% 320px at 0 120px,rgba(190,214,186,.36),transparent 72%)}
+@media(min-width:760px){.lista-secao{padding:84px 20px 40px}}
+.lista-floral{position:absolute;top:0;width:min(640px,92vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;z-index:0;filter:saturate(1.1) contrast(1.04)}
+.lista-floral-esquerda{left:0}
+.lista-floral-direita{right:0;transform:scaleX(-1)}
+.lista-cabecalho{text-align:center;max-width:680px;margin:0 auto;position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 20px rgba(255,255,255,.96),0 0 40px rgba(255,255,255,.9)}
+#lista-conteudo{position:relative;z-index:1}
 .lista-cabecalho h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.9rem,9vw,4.4rem);margin:6px 0 4px;line-height:1.15}
 .contador{font-size:1.05rem;color:var(--texto-suave)}
 .contador strong{color:var(--olive-dark);font-weight:500}
@@ -171,11 +193,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
     radial-gradient(ellipse 66% 60% at 102% 108%,rgba(190,214,186,.55),transparent 68%),
     radial-gradient(ellipse 52% 46% at -6% -8%,rgba(190,214,186,.4),transparent 68%),
     #fff;border-top:1px solid var(--linha)}
-.rodape-floral{position:absolute;bottom:0;right:0;width:min(360px,64vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;
-  -webkit-mask-image:radial-gradient(ellipse 96% 96% at 100% 100%,#000 36%,transparent 56%);
-          mask-image:radial-gradient(ellipse 96% 96% at 100% 100%,#000 36%,transparent 56%)}
-.rodape-conteudo{position:relative;z-index:1}
-.rodape-monograma{width:132px;margin:0 auto;mix-blend-mode:multiply}
+.rodape-floral{position:absolute;width:min(640px,92vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;filter:saturate(1.1) contrast(1.04)}
+.rodape-floral-base{bottom:0;right:0}
+.rodape-floral-topo{top:0;left:0}
+.rodape-conteudo{position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 20px rgba(255,255,255,.96),0 0 40px rgba(255,255,255,.9)}
+.rodape-monograma{width:clamp(185px,50vw,235px);margin:0 auto;mix-blend-mode:multiply}
 .rodape h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.6rem,8vw,3.8rem);margin:10px 0 8px;line-height:1.15}
 .rodape p{color:var(--texto-suave);max-width:480px;margin:0 auto 28px}
 .rodape-links{margin-top:42px;padding-top:24px;border-top:1px solid var(--linha);display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
@@ -243,7 +265,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .admin{max-width:1060px;margin:0 auto;padding:52px 20px 80px}
 .admin-topo{text-align:center;margin-bottom:38px}
 .admin-topo h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.6rem,8vw,3.8rem);margin:8px 0 6px;line-height:1.15}
-.admin-monograma{width:110px;margin:0 auto 4px;mix-blend-mode:multiply}
+.admin-monograma{width:150px;margin:0 auto 4px;mix-blend-mode:multiply}
 .admin-topo p{color:var(--texto-suave)}
 .login-caixa{max-width:420px;margin:0 auto;background:#fff;border:1px solid var(--linha);border-radius:20px;padding:38px 32px;box-shadow:var(--sombra-suave)}
 .login-caixa .btn{width:100%;margin-top:22px}
@@ -288,21 +310,21 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 <!-- ===================== PÁGINA PÚBLICA ===================== -->
 <div id="pagina-publica">
   <header class="hero">
-    <img class="hero-floral hero-floral-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
-    <img class="hero-floral hero-floral-base" src="floral-base.jpg" alt="" aria-hidden="true">
+    <img class="hero-floral hero-floral-topo arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
+    <img class="hero-floral hero-floral-base arte-base" src="floral-base.jpg" alt="" aria-hidden="true">
     <div class="hero-conteudo">
-      <h1>Vamos nos casar!</h1>
-      <p class="hero-sub">Nosso Chá de Casa Nova</p>
+      <p class="hero-sub">Lista de Presentes</p>
+      <h1>Nosso Chá de Casa Nova</h1>
+      <img class="hero-monograma" src="monograma.jpg" alt="Monograma do casal, letras G e Y com raminhos e um coração">
       <p class="anfitrioes oculto" id="hero-anfitrioes"></p>
       <p class="hero-mensagem" id="hero-mensagem"></p>
-      <img class="hero-monograma" src="monograma.jpg" alt="Monograma do casal, letras G e Y com raminhos e um coração">
-      <div class="hero-foto oculto" id="hero-foto-bloco">
-        <img id="hero-imagem" alt="Foto dos anfitriões na casa nova">
-      </div>
       <div class="hero-detalhes" id="hero-detalhes"></div>
       <div id="contagem-bloco" class="oculto">
         <p class="eyebrow contagem-titulo">Contagem regressiva</p>
         <div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para o evento"></div>
+      </div>
+      <div class="hero-foto oculto" id="hero-foto-bloco">
+        <img id="hero-imagem" alt="Foto dos anfitriões na casa nova">
       </div>
       <div class="hero-acoes">
         <a class="btn btn-oliva" href="#lista">
@@ -310,10 +332,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
           Escolher meu presente
         </a>
       </div>
+      <a class="hero-rolar" href="#lista" aria-label="Rolar para a lista de presentes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+      </a>
     </div>
   </header>
 
   <main class="lista-secao" id="lista">
+    <img class="lista-floral lista-floral-esquerda arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
+    <img class="lista-floral lista-floral-direita arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
     <div class="lista-cabecalho reveal">
       <p class="eyebrow">Nosso chá de casa nova</p>
       <h2>Lista de Presentes</h2>
@@ -341,7 +368,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
   </main>
 
   <footer class="rodape">
-    <img class="rodape-floral" src="floral-base.jpg" alt="" aria-hidden="true">
+    <img class="rodape-floral rodape-floral-topo arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
+    <img class="rodape-floral rodape-floral-base arte-base" src="floral-base.jpg" alt="" aria-hidden="true">
     <div class="rodape-conteudo">
       <img class="rodape-monograma" src="monograma.jpg" alt="Monograma do casal, letras G e Y">
       <h2>Esperamos você</h2>
@@ -482,8 +510,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 const SUPABASE_URL = "https://klenzwbcydvcjnjyjjly.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable__Co8ROADUg7lj3xehEgchQ_J1oR1H8H";
 
-const MENSAGEM_PADRAO = "E queremos compartilhar esse momento tão especial com pessoas queridas. Nosso casamento será no civil, e será uma alegria ter vocês com a gente para celebrar esse dia! Preparamos uma lista de presentes para a nossa casa nova — escolha com carinho.";
-const MENSAGEM_ANTIGA = "Uma nova história está começando e queremos compartilhar esse momento tão especial com pessoas queridas. Estamos preparando nosso cantinho com muito carinho e sua presença já é um presente! Se desejar nos presentear, preparamos uma lista especial para facilitar sua escolha.";
+const MENSAGEM_PADRAO = "Estamos preparando nosso cantinho com muito carinho e sua presença já é um presente! Se desejar nos presentear, preparamos uma lista especial para facilitar sua escolha.";
 
 const configurado = !SUPABASE_URL.startsWith("__SUPABASE") && !SUPABASE_ANON_KEY.startsWith("__SUPABASE");
 const supabase = configurado ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
@@ -590,7 +617,8 @@ function renderizarHero() {
   }
 
   const msgConfig = (config.mensagem || "").trim();
-  $("#hero-mensagem").textContent = (!msgConfig || msgConfig === MENSAGEM_ANTIGA) ? MENSAGEM_PADRAO : msgConfig;
+  const mensagemDoConvite = /^e queremos compartilhar/i.test(msgConfig) && /civil/i.test(msgConfig);
+  $("#hero-mensagem").textContent = (!msgConfig || mensagemDoConvite) ? MENSAGEM_PADRAO : msgConfig;
 
   const partes = [];
   if (config.data_evento) {

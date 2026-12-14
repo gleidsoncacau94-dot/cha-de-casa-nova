@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Nosso Chá de Casa Nova — Lista de Presentes</title>
 <meta name="description" content="Uma nova história está começando. Veja nossa lista de presentes do Chá de Casa Nova e escolha o seu.">
 <meta property="og:title" content="Nosso Chá de Casa Nova — Lista de Presentes">
@@ -97,6 +100,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .perfil-btn{min-height:48px;padding:11px 26px 11px 14px;background:rgba(255,255,255,.88)}
 .perfil-avatar{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;flex:none;
   display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1rem;font-weight:600;letter-spacing:0;text-transform:uppercase}
+.perfil-avatar svg{width:16px;height:16px}
 .selo-meu{top:38px;background:var(--olive);border-color:var(--olive);color:#fff}
 .card.meu-presente{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive),0 10px 24px rgba(63,125,58,.16)}
 .card.destaque{animation:card-destaque 1.2s ease 2}
@@ -352,7 +356,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
           Escolher meu presente
         </a>
       </div>
-      <div class="perfil-hero oculto" id="perfil-hero"></div>
+      <div class="perfil-hero" id="perfil-hero"></div>
       <a class="hero-rolar" href="#lista" aria-label="Rolar para a lista de presentes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </a>
@@ -618,14 +622,14 @@ function lerPerfil() {
     const bruto = localStorage.getItem(PERFIL_CHAVE);
     if (!bruto) return null;
     const obj = JSON.parse(bruto);
-    if (!obj || typeof obj.nome !== "string" || !Array.isArray(obj.presentes)) return null;
-    const itens = obj.presentes.filter((i) => i && typeof i.id === "string" && typeof i.nome === "string")
+    if (!obj || typeof obj.nome !== "string" || !obj.nome.trim()) return null;
+    const itens = (Array.isArray(obj.presentes) ? obj.presentes : [])
+      .filter((i) => i && typeof i.id === "string" && typeof i.nome === "string")
       .map((i) => ({ id: i.id, nome: i.nome,
         imagem: typeof i.imagem === "string" ? i.imagem : "",
         valor: (typeof i.valor === "number" && isFinite(i.valor)) ? i.valor : null,
         categoria: typeof i.categoria === "string" ? i.categoria : "",
         escolhidoEm: typeof i.escolhidoEm === "string" ? i.escolhidoEm : "" }));
-    if (!obj.nome.trim() || itens.length === 0) return null;
     return { nome: obj.nome.trim(), presentes: itens };
   } catch (e) { return null; }
 }
@@ -651,19 +655,65 @@ function registrarNoPerfil(nome, p) {
   renderizarPerfilHero();
   return salvou;
 }
+const ICONE_PESSOA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
 function renderizarPerfilHero() {
   const el = $("#perfil-hero");
   if (!el) return;
   const perfil = lerPerfil();
-  if (!perfil) { el.classList.add("oculto"); el.innerHTML = ""; return; }
+  el.classList.remove("oculto");
+  if (!perfil) {
+    el.innerHTML =
+      '<button type="button" class="btn btn-linha perfil-btn" id="btn-criar-perfil" aria-label="Criar meu perfil neste celular">' +
+      '<span class="perfil-avatar" aria-hidden="true">' + ICONE_PESSOA + "</span>Criar meu perfil</button>";
+    el.querySelector("#btn-criar-perfil").addEventListener("click", abrirCriarPerfil);
+    return;
+  }
   const primeiro = perfil.nome.split(/\s+/)[0];
   const inicial = (primeiro.charAt(0) || "?").toUpperCase();
-  const rotulo = perfil.presentes.length > 1 ? "Meus presentes" : "Meu presente";
+  const rotulo = perfil.presentes.length > 1 ? "Meus presentes"
+    : perfil.presentes.length === 1 ? "Meu presente" : "Meu perfil";
   el.innerHTML = '<p class="perfil-ola">Olá, ' + esc(primeiro) + ' 💚</p>' +
     '<button type="button" class="btn btn-linha perfil-btn" id="btn-meu-perfil" aria-label="Ver ' + rotulo.toLowerCase() + ' salvo neste celular">' +
     '<span class="perfil-avatar" aria-hidden="true">' + esc(inicial) + "</span>" + rotulo + "</button>";
-  el.classList.remove("oculto");
   el.querySelector("#btn-meu-perfil").addEventListener("click", abrirPerfil);
+}
+function abrirCriarPerfil() {
+  const caixa = abrirModal(botaoFechar +
+    '<div class="perfil-topo">' +
+      '<div class="perfil-avatar-grande" aria-hidden="true">?</div>' +
+      '<p class="eyebrow">Seu perfil neste celular</p>' +
+      '<h3 id="modal-titulo">Meu perfil</h3>' +
+      '<p class="modal-texto">Crie seu perfil neste celular para guardar o presente que você escolher.</p>' +
+    "</div>" +
+    '<div class="campo">' +
+      '<label for="perfil-nome">Seu nome</label>' +
+      '<input id="perfil-nome" autocomplete="name" placeholder="Como podemos te agradecer?" maxlength="80">' +
+    "</div>" +
+    '<p class="erro-msg oculto" id="perfil-erro" role="alert"></p>' +
+    '<button type="button" class="btn btn-oliva" id="btn-criar-perfil-confirmar">Criar meu perfil</button>');
+  const campo = caixa.querySelector("#perfil-nome");
+  const erro = caixa.querySelector("#perfil-erro");
+  const criar = () => {
+    const nome = campo.value.trim();
+    if (nome.length < 2) {
+      erro.textContent = "Escreva seu nome para criar o perfil.";
+      erro.classList.remove("oculto");
+      campo.focus();
+      return;
+    }
+    if (!salvarPerfil({ nome: nome, presentes: [] })) {
+      erro.textContent = "Não conseguimos salvar o perfil neste navegador. Você ainda pode escolher seu presente normalmente.";
+      erro.classList.remove("oculto");
+      return;
+    }
+    atualizarMeusIds();
+    renderizarPerfilHero();
+    toast("Perfil criado 💚");
+    abrirPerfil();
+  };
+  caixa.querySelector("#btn-criar-perfil-confirmar").addEventListener("click", criar);
+  campo.addEventListener("keydown", (e) => { if (e.key === "Enter") criar(); });
+  setTimeout(() => campo.focus(), 350);
 }
 function statusDoMeuPresente(item) {
   if (!carregou || erroConexao) return "conferindo";
@@ -687,9 +737,10 @@ function irParaPresenteNaLista(id) {
 }
 function abrirPerfil() {
   const perfil = lerPerfil();
-  if (!perfil) { renderizarPerfilHero(); return; }
+  if (!perfil) { abrirCriarPerfil(); return; }
   const inicial = (perfil.nome.charAt(0) || "?").toUpperCase();
   const varios = perfil.presentes.length > 1;
+  const vazio = perfil.presentes.length === 0;
   const cards = perfil.presentes.map((item) => {
     const st = statusDoMeuPresente(item);
     const fotoOk = /^https?:\/\//i.test(item.imagem || "");
@@ -716,9 +767,11 @@ function abrirPerfil() {
       '<div class="perfil-avatar-grande" aria-hidden="true">' + esc(inicial) + "</div>" +
       '<p class="eyebrow">Seu perfil neste celular</p>' +
       '<h3 id="modal-titulo">' + esc(perfil.nome) + "</h3>" +
-      '<p class="modal-texto">' + (varios ? "Seus presentes escolhidos" : "Seu presente escolhido") + " 💚</p>" +
+      '<p class="modal-texto">' + (vazio ? "Você ainda não escolheu seu presente."
+        : (varios ? "Seus presentes escolhidos" : "Seu presente escolhido") + " 💚") + "</p>" +
     "</div>" + cards +
-    '<button type="button" class="btn btn-oliva" id="btn-perfil-outro">Escolher outro presente</button>' +
+    '<button type="button" class="btn btn-oliva" id="btn-perfil-outro">' +
+      (vazio ? "Escolher meu presente" : "Escolher outro presente") + "</button>" +
     '<button type="button" class="perfil-limpar" id="btn-perfil-limpar">Não sou eu / limpar perfil</button>');
   caixa.querySelectorAll("[data-ver-presente]").forEach((b) =>
     b.addEventListener("click", () => { fecharModal(); setTimeout(() => irParaPresenteNaLista(b.dataset.verPresente), 320); }));
@@ -728,14 +781,16 @@ function abrirPerfil() {
   });
   caixa.querySelector("#btn-perfil-limpar").addEventListener("click", async () => {
     const ok = await confirmar("Limpar seu perfil?",
-      "Isso apaga só o perfil salvo neste celular. Sua reserva continua valendo com os anfitriões — ela não é cancelada.",
+      vazio ? "Isso apaga só o perfil salvo neste celular."
+        : "Isso apaga só o perfil salvo neste celular. Sua reserva continua valendo com os anfitriões — ela não é cancelada.",
       "Limpar perfil");
     if (!ok) return;
     try { localStorage.removeItem(PERFIL_CHAVE); } catch (e) {}
     atualizarMeusIds();
     renderizarPerfilHero();
     renderizarLista();
-    toast("Perfil apagado deste celular. Sua reserva continua valendo.");
+    toast(vazio ? "Perfil apagado deste celular."
+      : "Perfil apagado deste celular. Sua reserva continua valendo.");
   });
 }
 

@@ -91,6 +91,40 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .hero-detalhes a:hover{color:var(--folha)}
 .hero-acoes{margin-top:30px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .hero-acoes .btn{min-height:58px;padding:17px 38px;font-size:.88rem}
+/* ---------- mini perfil do convidado (local) ---------- */
+.perfil-hero{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.perfil-ola{font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--folha);margin:0}
+.perfil-btn{min-height:48px;padding:11px 26px 11px 14px;background:rgba(255,255,255,.88)}
+.perfil-avatar{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:1rem;font-weight:600;letter-spacing:0;text-transform:uppercase}
+.selo-meu{top:38px;background:var(--olive);border-color:var(--olive);color:#fff}
+.card.meu-presente{border-color:var(--olive);box-shadow:0 0 0 1px var(--olive),0 10px 24px rgba(63,125,58,.16)}
+.card.destaque{animation:card-destaque 1.2s ease 2}
+@keyframes card-destaque{0%,100%{box-shadow:0 0 0 1px var(--olive)}50%{box-shadow:0 0 0 5px rgba(63,125,58,.45)}}
+.perfil-topo{text-align:center}
+.perfil-avatar-grande{width:76px;height:76px;margin:4px auto 6px;border-radius:50%;background:var(--olive);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:2.2rem;font-weight:600;text-transform:uppercase;
+  box-shadow:0 12px 28px rgba(63,125,58,.30)}
+.perfil-card{display:flex;gap:14px;align-items:center;text-align:left;border:1px solid var(--linha);border-radius:16px;
+  padding:12px;margin-top:14px;background:linear-gradient(180deg,#fff,var(--bege))}
+.perfil-card-foto{width:84px;height:84px;flex:none;border-radius:12px;overflow:hidden;position:relative;
+  background:linear-gradient(140deg,var(--olive-soft),var(--areia))}
+.perfil-card-foto img{width:100%;height:100%;object-fit:cover}
+.perfil-card-foto .sem-foto{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--olive)}
+.perfil-card-foto .sem-foto svg{width:28px;height:28px;opacity:.65}
+.perfil-card-info{min-width:0;flex:1}
+.perfil-card-categoria{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--salvia);font-weight:600}
+.perfil-card-nome{font-family:var(--serif);font-weight:600;color:var(--olive-dark);font-size:1.25rem;line-height:1.2;margin:2px 0}
+.perfil-card-valor{font-size:.9rem;color:var(--texto-suave)}
+.perfil-selo{display:inline-flex;align-items:center;gap:6px;margin-top:7px;background:var(--olive-soft);border:1px solid var(--areia);
+  color:var(--olive-dark);border-radius:999px;padding:4px 11px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
+.perfil-selo svg{width:11px;height:11px}
+.perfil-aviso{margin-top:8px;color:var(--erro);font-size:.92rem;line-height:1.45}
+.perfil-ver{margin-top:9px;background:none;border:none;padding:0;color:var(--olive);font-size:.78rem;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.perfil-limpar{display:block;margin:20px auto 0;background:none;border:none;color:var(--texto-suave);font-size:.82rem;
+  text-decoration:underline;text-underline-offset:3px;padding:8px}
+.perfil-limpar:hover{color:var(--erro)}
 .hero-rolar{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:18px auto 0;
   border-radius:50%;color:var(--salvia);text-decoration:none;animation:hero-rolar 2.2s ease-in-out infinite}
 .hero-rolar svg{width:24px;height:24px}
@@ -318,6 +352,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
           Escolher meu presente
         </a>
       </div>
+      <div class="perfil-hero oculto" id="perfil-hero"></div>
       <a class="hero-rolar" href="#lista" aria-label="Rolar para a lista de presentes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
       </a>
@@ -574,6 +609,136 @@ function confirmar(titulo, texto, rotuloBotao) {
   });
 }
 
+
+/* ---------- mini perfil do convidado (salvo só neste celular) ---------- */
+const PERFIL_CHAVE = "cha_perfil_v1";
+let meusIdsCache = new Set();
+function lerPerfil() {
+  try {
+    const bruto = localStorage.getItem(PERFIL_CHAVE);
+    if (!bruto) return null;
+    const obj = JSON.parse(bruto);
+    if (!obj || typeof obj.nome !== "string" || !Array.isArray(obj.presentes)) return null;
+    const itens = obj.presentes.filter((i) => i && typeof i.id === "string" && typeof i.nome === "string")
+      .map((i) => ({ id: i.id, nome: i.nome,
+        imagem: typeof i.imagem === "string" ? i.imagem : "",
+        valor: (typeof i.valor === "number" && isFinite(i.valor)) ? i.valor : null,
+        categoria: typeof i.categoria === "string" ? i.categoria : "",
+        escolhidoEm: typeof i.escolhidoEm === "string" ? i.escolhidoEm : "" }));
+    if (!obj.nome.trim() || itens.length === 0) return null;
+    return { nome: obj.nome.trim(), presentes: itens };
+  } catch (e) { return null; }
+}
+function salvarPerfil(perfil) {
+  try { localStorage.setItem(PERFIL_CHAVE, JSON.stringify(perfil)); return true; }
+  catch (e) { return false; }
+}
+function atualizarMeusIds() {
+  const perfil = lerPerfil();
+  meusIdsCache = new Set(perfil ? perfil.presentes.map((i) => String(i.id)) : []);
+}
+function registrarNoPerfil(nome, p) {
+  const perfil = lerPerfil() || { nome: nome, presentes: [] };
+  perfil.nome = nome;
+  const item = { id: String(p.id), nome: p.nome || "",
+    imagem: (p.imagem_url || "").trim(),
+    valor: (p.valor === null || p.valor === undefined || p.valor === "") ? null : Number(p.valor),
+    categoria: (p.categoria || "").trim(), escolhidoEm: new Date().toISOString() };
+  const idx = perfil.presentes.findIndex((i) => String(i.id) === item.id);
+  if (idx >= 0) perfil.presentes[idx] = item; else perfil.presentes.push(item);
+  const salvou = salvarPerfil(perfil);
+  atualizarMeusIds();
+  renderizarPerfilHero();
+  return salvou;
+}
+function renderizarPerfilHero() {
+  const el = $("#perfil-hero");
+  if (!el) return;
+  const perfil = lerPerfil();
+  if (!perfil) { el.classList.add("oculto"); el.innerHTML = ""; return; }
+  const primeiro = perfil.nome.split(/\s+/)[0];
+  const inicial = (primeiro.charAt(0) || "?").toUpperCase();
+  const rotulo = perfil.presentes.length > 1 ? "Meus presentes" : "Meu presente";
+  el.innerHTML = '<p class="perfil-ola">Olá, ' + esc(primeiro) + ' 💚</p>' +
+    '<button type="button" class="btn btn-linha perfil-btn" id="btn-meu-perfil" aria-label="Ver ' + rotulo.toLowerCase() + ' salvo neste celular">' +
+    '<span class="perfil-avatar" aria-hidden="true">' + esc(inicial) + "</span>" + rotulo + "</button>";
+  el.classList.remove("oculto");
+  el.querySelector("#btn-meu-perfil").addEventListener("click", abrirPerfil);
+}
+function statusDoMeuPresente(item) {
+  if (!carregou || erroConexao) return "conferindo";
+  const atual = presentes.find((x) => String(x.id) === String(item.id));
+  if (!atual) return "sumiu";
+  return atual.status === "reservado" ? "reservado" : "liberado";
+}
+function irParaPresenteNaLista(id) {
+  filtros.busca = ""; filtros.categoria = "Todas"; filtros.status = "todos";
+  $("#busca").value = "";
+  renderizarChips(); renderizarLista();
+  const card = Array.from(document.querySelectorAll("[data-presente-id]"))
+    .find((el) => el.dataset.presenteId === String(id));
+  if (card) {
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.add("visivel", "destaque");
+    setTimeout(() => card.classList.remove("destaque"), 2600);
+  } else {
+    document.getElementById("lista").scrollIntoView({ behavior: "smooth" });
+  }
+}
+function abrirPerfil() {
+  const perfil = lerPerfil();
+  if (!perfil) { renderizarPerfilHero(); return; }
+  const inicial = (perfil.nome.charAt(0) || "?").toUpperCase();
+  const varios = perfil.presentes.length > 1;
+  const cards = perfil.presentes.map((item) => {
+    const st = statusDoMeuPresente(item);
+    const fotoOk = /^https?:\/\//i.test(item.imagem || "");
+    const foto = fotoOk
+      ? '<img src="' + esc(item.imagem) + '" alt="Foto de ' + esc(item.nome) + '" onerror="this.remove()">'
+      : "";
+    let selo = "";
+    if (st === "reservado") selo = '<span class="perfil-selo">' + ICONE_CHECK + "Reservado para você ✓</span>";
+    else if (st === "conferindo") selo = '<p class="perfil-aviso" style="color:var(--texto-suave)">Não conseguimos conferir o status agora — confira sua conexão e abra de novo.</p>';
+    else selo = '<p class="perfil-aviso">Este presente foi liberado e voltou para a lista — escolha outro presente na lista para garantir o seu.</p>';
+    const naLista = presentes.some((x) => String(x.id) === String(item.id));
+    return '<div class="perfil-card">' +
+      '<div class="perfil-card-foto"><span class="sem-foto" aria-hidden="true">' + ICONE_PRESENTE + "</span>" + foto + "</div>" +
+      '<div class="perfil-card-info">' +
+        (item.categoria ? '<p class="perfil-card-categoria">' + esc(item.categoria) + "</p>" : "") +
+        '<p class="perfil-card-nome">' + esc(item.nome) + "</p>" +
+        (item.valor !== null ? '<p class="perfil-card-valor">Valor sugerido: <b>' + moeda(item.valor) + "</b></p>" : "") +
+        selo +
+        (naLista ? '<br><button type="button" class="perfil-ver" data-ver-presente="' + esc(item.id) + '">Ver na lista</button>' : "") +
+      "</div></div>";
+  }).join("");
+  const caixa = abrirModal(botaoFechar +
+    '<div class="perfil-topo">' +
+      '<div class="perfil-avatar-grande" aria-hidden="true">' + esc(inicial) + "</div>" +
+      '<p class="eyebrow">Seu perfil neste celular</p>' +
+      '<h3 id="modal-titulo">' + esc(perfil.nome) + "</h3>" +
+      '<p class="modal-texto">' + (varios ? "Seus presentes escolhidos" : "Seu presente escolhido") + " 💚</p>" +
+    "</div>" + cards +
+    '<button type="button" class="btn btn-oliva" id="btn-perfil-outro">Escolher outro presente</button>' +
+    '<button type="button" class="perfil-limpar" id="btn-perfil-limpar">Não sou eu / limpar perfil</button>');
+  caixa.querySelectorAll("[data-ver-presente]").forEach((b) =>
+    b.addEventListener("click", () => { fecharModal(); setTimeout(() => irParaPresenteNaLista(b.dataset.verPresente), 320); }));
+  caixa.querySelector("#btn-perfil-outro").addEventListener("click", () => {
+    fecharModal();
+    setTimeout(() => document.getElementById("lista").scrollIntoView({ behavior: "smooth" }), 320);
+  });
+  caixa.querySelector("#btn-perfil-limpar").addEventListener("click", async () => {
+    const ok = await confirmar("Limpar seu perfil?",
+      "Isso apaga só o perfil salvo neste celular. Sua reserva continua valendo com os anfitriões — ela não é cancelada.",
+      "Limpar perfil");
+    if (!ok) return;
+    try { localStorage.removeItem(PERFIL_CHAVE); } catch (e) {}
+    atualizarMeusIds();
+    renderizarPerfilHero();
+    renderizarLista();
+    toast("Perfil apagado deste celular. Sua reserva continua valendo.");
+  });
+}
+
 /* ---------- hero / config ---------- */
 function renderizarHero() {
   const anfitrioes = (config.anfitrioes || "").trim();
@@ -665,17 +830,19 @@ function presentesFiltrados() {
 const revelados = new Set();
 function cardHTML(p) {
   const reservado = p.status === "reservado";
+  const meu = meusIdsCache.has(String(p.id));
   const foto = (p.imagem_url || "").trim()
     ? '<img src="' + esc(p.imagem_url.trim()) + '" alt="Foto de ' + esc(p.nome) + '" loading="lazy" onerror="this.remove()">'
     : "";
   const categoria = (p.categoria || "").trim();
-  return '<article class="card reveal' + (revelados.has(String(p.id)) ? " visivel" : "") + (reservado ? " reservado" : "") +
+  return '<article class="card reveal' + (revelados.has(String(p.id)) ? " visivel" : "") + (reservado ? " reservado" : "") + (meu ? " meu-presente" : "") +
       '" data-presente-id="' + esc(p.id) + '">' +
     '<button type="button" class="card-foto-btn" data-detalhe="' + esc(p.id) +
       '" aria-label="Ver detalhes de ' + esc(p.nome) + '">' +
       '<span class="card-foto"><span class="sem-foto" aria-hidden="true">' + ICONE_PRESENTE +
         "<span>" + esc(categoria || "Presente") + "</span></span>" + foto +
         (reservado ? '<span class="selo">' + ICONE_CHECK + "Escolhido</span>" : "") +
+        (meu ? '<span class="selo selo-meu">Seu presente 💚</span>' : "") +
       "</span></button>" +
     '<div class="card-corpo">' +
       (categoria ? '<p class="card-categoria">' + esc(categoria) + "</p>" : "") +
@@ -696,6 +863,7 @@ function abrirDetalhe(id) {
   const p = presentes.find((x) => String(x.id) === String(id));
   if (!p) return;
   const reservado = p.status === "reservado";
+  const meu = meusIdsCache.has(String(p.id));
   const categoria = (p.categoria || "").trim();
   const foto = (p.imagem_url || "").trim()
     ? '<img src="' + esc(p.imagem_url.trim()) + '" alt="Foto de ' + esc(p.nome) + '" onerror="this.remove()">'
@@ -703,7 +871,8 @@ function abrirDetalhe(id) {
   const caixa = abrirModal(botaoFechar +
     '<div class="detalhe-foto"><div class="sem-foto" aria-hidden="true">' + ICONE_PRESENTE +
       "<span>" + esc(categoria || "Presente") + "</span></div>" + foto +
-      (reservado ? '<span class="selo">' + ICONE_CHECK + "Presente escolhido</span>" : "") +
+      (meu ? '<span class="selo selo-meu" style="top:8px">Seu presente 💚</span>'
+           : reservado ? '<span class="selo">' + ICONE_CHECK + "Presente escolhido</span>" : "") +
     "</div>" +
     '<div class="detalhe-corpo">' +
       (categoria ? '<p class="detalhe-categoria">' + esc(categoria) + "</p>" : "") +
@@ -712,7 +881,7 @@ function abrirDetalhe(id) {
       (p.valor !== null && p.valor !== undefined && p.valor !== ""
         ? '<p class="detalhe-valor"><span>Valor sugerido</span><b>' + moeda(p.valor) + "</b></p>" : "") +
       (reservado
-        ? '<p class="escolhido-aviso">' + ICONE_CORACAO + "Este presente já foi escolhido</p>"
+        ? '<p class="escolhido-aviso">' + ICONE_CORACAO + (meu ? "Este é o seu presente 💚" : "Este presente já foi escolhido") + "</p>"
         : '<button type="button" class="btn btn-oliva" id="btn-detalhe-escolher" aria-label="Escolher o presente ' +
           esc(p.nome) + '">Escolher este presente</button>') +
     "</div>");
@@ -735,6 +904,7 @@ function observarReveal() {
 }
 
 function renderizarLista() {
+  atualizarMeusIds();
   const conteudo = $("#lista-conteudo");
   const total = presentes.length;
   const disponiveis = presentes.filter((p) => p.status !== "reservado").length;
@@ -821,6 +991,8 @@ function abrirReserva(id) {
     '<button class="btn btn-oliva" type="submit" id="btn-confirmar-reserva">Confirmar minha escolha</button></form>' +
     '<p class="modal-texto" style="margin-top:16px;font-size:.88rem">Seu nome fica só com os anfitriões, para o agradecimento. Os outros convidados veem apenas que o presente foi escolhido.</p>');
 
+  const perfilSalvo = lerPerfil();
+  if (perfilSalvo) caixa.querySelector("#reserva-nome").value = perfilSalvo.nome;
   let enviandoReserva = false;
   caixa.querySelector("#form-reserva").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -845,8 +1017,9 @@ function abrirReserva(id) {
       modalTravado = false;
       if (data && data.ok) {
         p.status = "reservado";
+        const salvouPerfil = registrarNoPerfil(nome, p);
         renderizarLista();
-        mostrarSucesso(p);
+        mostrarSucesso(p, salvouPerfil);
         buscarPresentes();
       } else if (data && data.motivo === "ja_reservado") {
         p.status = "reservado";
@@ -875,12 +1048,15 @@ function abrirReserva(id) {
   });
 }
 
-function mostrarSucesso(p) {
+function mostrarSucesso(p, salvouPerfil) {
   const caixa = abrirModal(botaoFechar +
     '<svg class="sucesso-icone" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40"/><path d="m27 43 10 10 20-22"/></svg>' +
     '<h3 id="modal-titulo">Presente reservado!</h3>' +
     '<p class="presente-nome">' + esc(p.nome) + "</p>" +
     '<p class="modal-texto">Que alegria! Seu presente foi reservado com sucesso. Muito obrigado por fazer parte desse momento tão especial!</p>' +
+    (salvouPerfil
+      ? '<p class="modal-texto" style="margin-top:12px">Ficou salvo no seu perfil neste celular 💚 Quando você voltar, é só tocar em “Meu presente” para ver sua escolha.</p>'
+      : "") +
     '<button class="btn btn-oliva" id="btn-compartilhar-sucesso">Compartilhar no WhatsApp</button>' +
     '<button class="btn btn-linha" onclick="fecharModal()" style="margin-top:12px">Voltar à lista</button>');
   caixa.querySelector("#btn-compartilhar-sucesso").addEventListener("click", () =>
@@ -1352,6 +1528,8 @@ $("#voltar-site").addEventListener("click", (e) => { e.preventDefault(); locatio
 $("#voltar-site-login").addEventListener("click", (e) => { e.preventDefault(); location.hash = ""; });
 
 /* ---------- início ---------- */
+atualizarMeusIds();
+renderizarPerfilHero();
 renderizarHero();
 renderizarLista();
 observarReveal();

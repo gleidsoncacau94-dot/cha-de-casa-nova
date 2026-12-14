@@ -55,32 +55,32 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 
 /* ---------- hero: arte do convite, frases próprias do chá ---------- */
 .hero{position:relative;overflow:hidden;text-align:center;
-  padding:clamp(138px,36vw,215px) 22px clamp(128px,32vw,195px);
+  padding:clamp(104px,27vw,152px) 22px clamp(96px,25vw,140px);
   background:
-    radial-gradient(ellipse 78% 46% at 104% -8%,rgba(168,196,166,.62),transparent 70%),
-    radial-gradient(ellipse 70% 44% at -10% 108%,rgba(168,196,166,.58),transparent 70%),
-    radial-gradient(ellipse 46% 30% at 88% 22%,rgba(169,198,201,.28),transparent 72%),
+    radial-gradient(ellipse 72% 42% at 104% -8%,rgba(190,214,186,.34),transparent 70%),
+    radial-gradient(ellipse 64% 40% at -10% 108%,rgba(190,214,186,.3),transparent 70%),
+    radial-gradient(ellipse 42% 26% at 88% 22%,rgba(169,198,201,.16),transparent 72%),
     #fff}
-@media(min-width:760px){.hero{padding-top:178px;padding-bottom:158px}}
-.hero-floral{position:absolute;width:min(680px,90vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;z-index:0;
-  filter:saturate(1.1) contrast(1.04)}
+@media(min-width:760px){.hero{padding-top:132px;padding-bottom:118px}}
+.hero-floral{position:absolute;width:min(420px,52vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;z-index:0;
+  opacity:.92;filter:saturate(.96)}
 .hero-floral-topo{top:0;left:0}
 .hero-floral-base{bottom:0;right:0}
 /* recortes contêm fragmentos de texto nas bordas internas: o clip-path
    mantém só o arranjo floral, a máscara só suaviza a borda interna */
 .arte-topo{clip-path:polygon(0 0,100% 0,100% 15%,72% 19%,48% 26%,37% 37%,31% 51%,26% 67%,21% 83%,17% 100%,0 100%);
-  -webkit-mask-image:radial-gradient(ellipse 125% 125% at 0 0,#000 70%,transparent 97%);
-          mask-image:radial-gradient(ellipse 125% 125% at 0 0,#000 70%,transparent 97%)}
+  -webkit-mask-image:radial-gradient(ellipse 118% 118% at 0 0,#000 52%,transparent 92%);
+          mask-image:radial-gradient(ellipse 118% 118% at 0 0,#000 52%,transparent 92%)}
 .arte-base{clip-path:polygon(100% 0,100% 100%,0 100%,0 89%,17% 83%,33% 77%,47% 67%,57% 53%,65% 39%,73% 25%,83% 11%,92% 0);
-  -webkit-mask-image:radial-gradient(ellipse 125% 125% at 100% 100%,#000 70%,transparent 97%);
-          mask-image:radial-gradient(ellipse 125% 125% at 100% 100%,#000 70%,transparent 97%)}
+  -webkit-mask-image:radial-gradient(ellipse 118% 118% at 100% 100%,#000 52%,transparent 92%);
+          mask-image:radial-gradient(ellipse 118% 118% at 100% 100%,#000 52%,transparent 92%)}
 .hero-conteudo{position:relative;z-index:1;max-width:780px;margin:0 auto;
-  text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 22px rgba(255,255,255,.96),0 0 46px rgba(255,255,255,.92)}
+  text-shadow:0 0 18px rgba(255,255,255,.85)}
 .hero-sub{font-family:var(--serif);text-transform:uppercase;letter-spacing:.42em;text-indent:.42em;
   font-size:clamp(.78rem,3vw,.98rem);font-weight:600;color:var(--folha);margin:0}
 .hero h1{font-family:var(--script);font-weight:400;color:var(--folha);
-  font-size:clamp(3.9rem,15vw,7.2rem);line-height:1.06;margin:12px 0 0}
-.hero-monograma{width:clamp(210px,56vw,280px);margin:16px auto 2px;mix-blend-mode:multiply}
+  font-size:clamp(3.4rem,13vw,6.2rem);line-height:1.06;margin:12px 0 0}
+.hero-monograma{width:clamp(170px,46vw,230px);margin:16px auto 2px;mix-blend-mode:multiply}
 .hero .anfitrioes{font-family:var(--serif);font-style:italic;font-size:clamp(1.4rem,4.5vw,2rem);color:var(--folha);margin-top:14px}
 .hero-mensagem{max-width:660px;margin:26px auto 0;font-family:var(--serif);text-transform:uppercase;
   letter-spacing:.14em;line-height:2.05;font-size:clamp(.86rem,2.8vw,1.02rem);font-weight:500;color:var(--folha)}
@@ -106,24 +106,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .contagem-titulo{margin-top:40px}
 
 /* ---------- lista ---------- */
-.lista-secao{max-width:1180px;margin:0 auto;padding:72px 16px 36px;scroll-margin-top:0;position:relative;
-  background:
-    radial-gradient(ellipse 62% 340px at 100% 0,rgba(190,214,186,.42),transparent 72%),
-    radial-gradient(ellipse 58% 320px at 0 120px,rgba(190,214,186,.36),transparent 72%)}
-@media(min-width:760px){.lista-secao{padding:84px 20px 40px}}
-.lista-floral{position:absolute;top:0;width:min(640px,92vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;z-index:0;filter:saturate(1.1) contrast(1.04)}
-.lista-floral-esquerda{left:0}
-.lista-floral-direita{right:0;transform:scaleX(-1)}
-.lista-cabecalho{text-align:center;max-width:680px;margin:0 auto;position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 20px rgba(255,255,255,.96),0 0 40px rgba(255,255,255,.9)}
+.lista-secao{max-width:1180px;margin:0 auto;padding:52px 16px 36px;scroll-margin-top:0;position:relative;
+  background:radial-gradient(ellipse 56% 260px at 50% 0,rgba(223,233,220,.35),transparent 72%)}
+@media(min-width:760px){.lista-secao{padding:64px 20px 40px}}
+.lista-cabecalho{text-align:center;max-width:680px;margin:0 auto;position:relative;z-index:1}
 #lista-conteudo{position:relative;z-index:1}
-.lista-cabecalho h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.9rem,9vw,4.4rem);margin:6px 0 4px;line-height:1.15}
-.contador{font-size:1.05rem;color:var(--texto-suave)}
-.contador strong{color:var(--olive-dark);font-weight:500}
-.progresso{max-width:520px;margin:18px auto 0}
-.progresso-trilho{height:5px;border-radius:99px;background:var(--olive-soft);overflow:hidden}
-.progresso-barra{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--olive),var(--dourado-claro));transition:width .9s cubic-bezier(.22,1,.36,1)}
-.progresso-texto{margin-top:7px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--texto-suave)}
-.filtros{position:sticky;top:0;z-index:40;margin:28px -8px 0;padding:12px 8px 10px;display:flex;flex-direction:column;gap:10px;align-items:center;
+.lista-cabecalho h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.4rem,7.5vw,3.6rem);margin:6px 0 0;line-height:1.15}
+.filtros{position:sticky;top:0;z-index:40;margin:26px -8px 0;padding:12px 8px 10px;display:flex;flex-direction:column;gap:10px;align-items:center;
   background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid rgba(220,231,216,.8);box-shadow:0 12px 26px rgba(63,125,58,.07)}
 .busca{position:relative;width:100%;max-width:520px}
@@ -188,17 +177,17 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .aviso-todos p{color:var(--texto-suave)}
 
 /* ---------- rodapé (convite) ---------- */
-.rodape{position:relative;overflow:hidden;margin-top:70px;text-align:center;padding:64px 22px 42px;color:var(--texto);
+.rodape{position:relative;overflow:hidden;margin-top:64px;text-align:center;padding:58px 22px 42px;color:var(--texto);
   background:
-    radial-gradient(ellipse 66% 60% at 102% 108%,rgba(190,214,186,.55),transparent 68%),
-    radial-gradient(ellipse 52% 46% at -6% -8%,rgba(190,214,186,.4),transparent 68%),
+    radial-gradient(ellipse 60% 54% at 102% 108%,rgba(190,214,186,.3),transparent 68%),
+    radial-gradient(ellipse 48% 42% at -6% -8%,rgba(190,214,186,.22),transparent 68%),
     #fff;border-top:1px solid var(--linha)}
-.rodape-floral{position:absolute;width:min(640px,92vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;filter:saturate(1.1) contrast(1.04)}
+.rodape-floral{position:absolute;width:min(300px,38vw);pointer-events:none;mix-blend-mode:multiply;user-select:none;opacity:.8;filter:saturate(.96)}
 .rodape-floral-base{bottom:0;right:0}
 .rodape-floral-topo{top:0;left:0}
-.rodape-conteudo{position:relative;z-index:1;text-shadow:0 1px 0 rgba(255,255,255,.92),0 0 20px rgba(255,255,255,.96),0 0 40px rgba(255,255,255,.9)}
-.rodape-monograma{width:clamp(185px,50vw,235px);margin:0 auto;mix-blend-mode:multiply}
-.rodape h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.6rem,8vw,3.8rem);margin:10px 0 8px;line-height:1.15}
+.rodape-conteudo{position:relative;z-index:1;text-shadow:0 0 16px rgba(255,255,255,.85)}
+.rodape-monograma{width:clamp(150px,40vw,200px);margin:0 auto;mix-blend-mode:multiply}
+.rodape h2{font-family:var(--script);font-weight:400;color:var(--folha);font-size:clamp(2.2rem,7vw,3.2rem);margin:10px 0 8px;line-height:1.15}
 .rodape p{color:var(--texto-suave);max-width:480px;margin:0 auto 28px}
 .rodape-links{margin-top:42px;padding-top:24px;border-top:1px solid var(--linha);display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
 .rodape-links a{font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;color:var(--salvia);text-decoration:none;font-weight:500}
@@ -339,16 +328,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
   </header>
 
   <main class="lista-secao" id="lista">
-    <img class="lista-floral lista-floral-esquerda arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
-    <img class="lista-floral lista-floral-direita arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
     <div class="lista-cabecalho reveal">
       <p class="eyebrow">Nosso chá de casa nova</p>
       <h2>Lista de Presentes</h2>
-      <p class="contador" id="contador" aria-live="polite">Carregando nossa lista…</p>
-      <div class="progresso oculto" id="progresso-bloco">
-        <div class="progresso-trilho"><div class="progresso-barra" id="progresso-barra"></div></div>
-        <p class="progresso-texto" id="progresso-texto"></p>
-      </div>
     </div>
 
     <div class="filtros oculto" id="filtros">
@@ -765,11 +747,8 @@ function renderizarLista() {
   const conteudo = $("#lista-conteudo");
   const total = presentes.length;
   const disponiveis = presentes.filter((p) => p.status !== "reservado").length;
-  const escolhidos = total - disponiveis;
 
   if (erroConexao) {
-    $("#contador").textContent = "Não conseguimos carregar a lista agora.";
-    $("#progresso-bloco").classList.add("oculto");
     $("#filtros").classList.add("oculto");
     conteudo.innerHTML = '<div class="estado">' + ICONE_CORACAO +
       "<h3>Algo não saiu como esperado</h3><p>Confira sua conexão e tente novamente em instantes.</p>" +
@@ -779,7 +758,6 @@ function renderizarLista() {
   }
 
   if (!carregou) {
-    $("#contador").textContent = "Carregando nossa lista…";
     conteudo.innerHTML = '<div class="grade">' + Array.from({ length: 8 }, () =>
       '<div class="card skeleton"><div class="card-foto"></div><div class="card-corpo">' +
       '<div class="linha-falsa" style="width:42%"></div><div class="linha-falsa" style="width:88%"></div>' +
@@ -791,15 +769,8 @@ function renderizarLista() {
   }
 
   $("#filtros").classList.toggle("oculto", total === 0);
-  $("#progresso-bloco").classList.toggle("oculto", total === 0);
-  if (total > 0) {
-    const pct = Math.round((escolhidos / total) * 100);
-    $("#progresso-barra").style.width = pct + "%";
-    $("#progresso-texto").textContent = escolhidos + " de " + total + " presentes já escolhidos";
-  }
 
   if (total === 0) {
-    $("#contador").textContent = "";
     conteudo.innerHTML = '<div class="estado">' + ICONE_PRESENTE +
       "<h3>Nossa lista está sendo preparada com carinho</h3>" +
       "<p>Estamos escolhendo cada item pensando no nosso novo lar. Volte em breve para ver as opções!</p>" +
@@ -807,10 +778,6 @@ function renderizarLista() {
     $("#btn-compartilhar-vazio").addEventListener("click", () => compartilharWhatsApp());
     return;
   }
-
-  $("#contador").innerHTML = disponiveis > 0
-    ? "Temos <strong>" + disponiveis + (disponiveis === 1 ? " presente disponível" : " presentes disponíveis") + "</strong> para você escolher."
-    : "Todos os presentes já foram escolhidos.";
 
   let html = "";
   if (disponiveis === 0) {

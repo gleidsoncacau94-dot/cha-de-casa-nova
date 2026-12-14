@@ -96,6 +96,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .hero-acoes .btn{min-height:58px;padding:17px 38px;font-size:.88rem}
 /* ---------- mini perfil do convidado (local) ---------- */
 .perfil-hero{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.perfil-canto{position:absolute;top:18px;right:18px;z-index:2;display:inline-flex;align-items:center;gap:7px;
+  min-height:40px;padding:9px 16px;border-radius:999px;border:1px solid var(--linha);
+  background:rgba(255,255,255,.86);backdrop-filter:blur(6px);color:var(--folha);
+  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;cursor:pointer;
+  box-shadow:0 6px 18px rgba(63,125,58,.12);transition:border-color .2s,background .2s}
+.perfil-canto:hover{border-color:var(--olive);background:#fff}
+.perfil-canto svg{width:16px;height:16px;flex:none}
+.perfil-agora-nao{display:block;margin:14px auto 0;background:none;border:none;color:var(--texto-suave);
+  font-size:.85rem;text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer}
+.perfil-agora-nao:hover{color:var(--folha)}
 .perfil-ola{font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--folha);margin:0}
 .perfil-btn{min-height:48px;padding:11px 26px 11px 14px;background:rgba(255,255,255,.88)}
 .perfil-avatar{width:30px;height:30px;border-radius:50%;background:var(--olive);color:#fff;flex:none;
@@ -337,6 +347,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
   <header class="hero">
     <img class="hero-floral hero-floral-topo arte-topo" src="floral-topo.jpg" alt="" aria-hidden="true">
     <img class="hero-floral hero-floral-base arte-base" src="floral-base.jpg" alt="" aria-hidden="true">
+    <button type="button" class="perfil-canto oculto" id="perfil-canto" aria-label="Criar meu perfil neste celular">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      Meu perfil
+    </button>
     <div class="hero-conteudo">
       <p class="hero-sub">Lista de Presentes</p>
       <h1>Nosso Chá de Casa Nova</h1>
@@ -616,6 +630,13 @@ function confirmar(titulo, texto, rotuloBotao) {
 
 /* ---------- mini perfil do convidado (salvo só neste celular) ---------- */
 const PERFIL_CHAVE = "cha_perfil_v1";
+const PERFIL_PULOU_CHAVE = "cha_perfil_pulou_sessao";
+function perfilPulouNestaSessao() {
+  try { return sessionStorage.getItem(PERFIL_PULOU_CHAVE) === "1"; } catch (e) { return false; }
+}
+function marcarPerfilPulado() {
+  try { sessionStorage.setItem(PERFIL_PULOU_CHAVE, "1"); } catch (e) {}
+}
 let meusIdsCache = new Set();
 function lerPerfil() {
   try {
@@ -659,15 +680,18 @@ const ICONE_PESSOA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function renderizarPerfilHero() {
   const el = $("#perfil-hero");
   if (!el) return;
+  const canto = $("#perfil-canto");
   const perfil = lerPerfil();
-  el.classList.remove("oculto");
   if (!perfil) {
-    el.innerHTML =
-      '<button type="button" class="btn btn-linha perfil-btn" id="btn-criar-perfil" aria-label="Criar meu perfil neste celular">' +
-      '<span class="perfil-avatar" aria-hidden="true">' + ICONE_PESSOA + "</span>Criar meu perfil</button>";
-    el.querySelector("#btn-criar-perfil").addEventListener("click", abrirCriarPerfil);
+    /* sem botão embaixo: o modal automático pede o nome na entrada;
+       quem pulou ("Agora não") ganha o acesso discreto no canto */
+    el.innerHTML = "";
+    el.classList.add("oculto");
+    if (canto) canto.classList.toggle("oculto", !perfilPulouNestaSessao());
     return;
   }
+  if (canto) canto.classList.add("oculto");
+  el.classList.remove("oculto");
   const primeiro = perfil.nome.split(/\s+/)[0];
   const inicial = (primeiro.charAt(0) || "?").toUpperCase();
   const rotulo = perfil.presentes.length > 1 ? "Meus presentes"
@@ -678,19 +702,23 @@ function renderizarPerfilHero() {
   el.querySelector("#btn-meu-perfil").addEventListener("click", abrirPerfil);
 }
 function abrirCriarPerfil() {
+  /* fechar sem criar (X, fundo, ESC ou "Agora não") = pular nesta visita:
+     não insiste de novo na mesma sessão, mas deixa o acesso no canto */
+  fecharModalAtual = () => { marcarPerfilPulado(); renderizarPerfilHero(); };
   const caixa = abrirModal(botaoFechar +
     '<div class="perfil-topo">' +
       '<div class="perfil-avatar-grande" aria-hidden="true">?</div>' +
       '<p class="eyebrow">Seu perfil neste celular</p>' +
-      '<h3 id="modal-titulo">Meu perfil</h3>' +
-      '<p class="modal-texto">Crie seu perfil neste celular para guardar o presente que você escolher.</p>' +
+      '<h3 id="modal-titulo">Olá! Como você se chama?</h3>' +
+      '<p class="modal-texto">Diga seu nome para criarmos seu perfil neste celular e guardar o presente que você escolher.</p>' +
     "</div>" +
     '<div class="campo">' +
       '<label for="perfil-nome">Seu nome</label>' +
       '<input id="perfil-nome" autocomplete="name" placeholder="Como podemos te agradecer?" maxlength="80">' +
     "</div>" +
     '<p class="erro-msg oculto" id="perfil-erro" role="alert"></p>' +
-    '<button type="button" class="btn btn-oliva" id="btn-criar-perfil-confirmar">Criar meu perfil</button>');
+    '<button type="button" class="btn btn-oliva" id="btn-criar-perfil-confirmar">Criar meu perfil</button>' +
+    '<button type="button" class="perfil-agora-nao" id="btn-perfil-agora-nao">Agora não</button>');
   const campo = caixa.querySelector("#perfil-nome");
   const erro = caixa.querySelector("#perfil-erro");
   const criar = () => {
@@ -706,12 +734,14 @@ function abrirCriarPerfil() {
       erro.classList.remove("oculto");
       return;
     }
+    fecharModalAtual = null;
     atualizarMeusIds();
     renderizarPerfilHero();
     toast("Perfil criado 💚");
     abrirPerfil();
   };
   caixa.querySelector("#btn-criar-perfil-confirmar").addEventListener("click", criar);
+  caixa.querySelector("#btn-perfil-agora-nao").addEventListener("click", () => fecharModal());
   campo.addEventListener("keydown", (e) => { if (e.key === "Enter") criar(); });
   setTimeout(() => campo.focus(), 350);
 }
@@ -786,6 +816,7 @@ function abrirPerfil() {
       "Limpar perfil");
     if (!ok) return;
     try { localStorage.removeItem(PERFIL_CHAVE); } catch (e) {}
+    marcarPerfilPulado();
     atualizarMeusIds();
     renderizarPerfilHero();
     renderizarLista();
@@ -793,6 +824,21 @@ function abrirPerfil() {
       : "Perfil apagado deste celular. Sua reserva continua valendo.");
   });
 }
+
+/* primeira visita sem perfil: pede o nome logo ao entrar (página pública) */
+let perfilAutomaticoAgendado = false;
+function agendarPerfilAutomatico() {
+  if (perfilAutomaticoAgendado) return;
+  if (location.hash === "#admin" || lerPerfil() || perfilPulouNestaSessao()) return;
+  perfilAutomaticoAgendado = true;
+  setTimeout(() => {
+    perfilAutomaticoAgendado = false;
+    if (location.hash === "#admin" || lerPerfil() || perfilPulouNestaSessao()) return;
+    if (!$("#modal-fundo").classList.contains("oculto")) return; /* já há modal aberto */
+    abrirCriarPerfil();
+  }, 600);
+}
+$("#perfil-canto").addEventListener("click", abrirCriarPerfil);
 
 /* ---------- hero / config ---------- */
 function renderizarHero() {
@@ -1574,8 +1620,11 @@ async function aplicarRota() {
         limparAdmin();
       }
     } else mostrarAdminLogado(false);
-  } else if (location.hash === "#lista") {
-    setTimeout(() => document.getElementById("lista").scrollIntoView({ behavior: "smooth" }), 60);
+  } else {
+    if (location.hash === "#lista") {
+      setTimeout(() => document.getElementById("lista").scrollIntoView({ behavior: "smooth" }), 60);
+    }
+    agendarPerfilAutomatico();
   }
 }
 window.addEventListener("hashchange", aplicarRota);

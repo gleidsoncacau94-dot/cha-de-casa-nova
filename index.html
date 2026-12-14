@@ -129,7 +129,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .perfil-card-info{min-width:0;flex:1}
 .perfil-card-categoria{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--salvia);font-weight:600}
 .perfil-card-nome{font-family:var(--serif);font-weight:600;color:var(--olive-dark);font-size:1.25rem;line-height:1.2;margin:2px 0}
-.perfil-card-valor{font-size:.9rem;color:var(--texto-suave)}
 .perfil-selo{display:inline-flex;align-items:center;gap:6px;margin-top:7px;background:var(--olive-soft);border:1px solid var(--areia);
   color:var(--olive-dark);border-radius:999px;padding:4px 11px;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:500}
 .perfil-selo svg{width:11px;height:11px}
@@ -214,9 +213,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .card-nome{font-family:var(--serif);font-weight:500;color:var(--olive-dark);font-size:1.12rem;line-height:1.2;margin:4px 0 0;min-height:2.4em;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-rodape{margin-top:auto;padding:10px 12px 14px;display:flex;flex-direction:column;gap:9px}
-.card-valor{line-height:1.25}
-.card-valor span{display:block;font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--texto-suave)}
-.card-valor b{font-family:var(--serif);font-size:1.18rem;font-weight:600;color:var(--olive-dark)}
 .card .btn{width:100%;min-height:40px;padding:9px 10px;font-size:.68rem;letter-spacing:.14em}
 .card.reservado{background:#f4f8f2}
 .card.reservado .card-foto img{filter:grayscale(.55) sepia(.18);opacity:.72}
@@ -292,9 +288,6 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .detalhe-categoria{font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--salvia);font-weight:600}
 .detalhe-corpo h3{margin:8px 0 10px}
 .detalhe-descricao{color:var(--texto-suave)}
-.detalhe-valor{margin-top:16px;line-height:1.3}
-.detalhe-valor span{display:block;font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--texto-suave)}
-.detalhe-valor b{font-family:var(--serif);font-size:1.55rem;font-weight:600;color:var(--olive-dark)}
 .detalhe-corpo .escolhido-aviso{margin-top:22px;min-height:48px;font-size:.74rem}
 .sucesso-icone{width:84px;height:84px;margin:6px auto 4px}
 .sucesso-icone circle{stroke:var(--olive);stroke-width:1.4;fill:var(--olive-soft);stroke-dasharray:260;stroke-dashoffset:260;animation:desenhar .9s ease forwards}
@@ -814,7 +807,6 @@ function abrirPerfil() {
       '<div class="perfil-card-info">' +
         (item.categoria ? '<p class="perfil-card-categoria">' + esc(item.categoria) + "</p>" : "") +
         '<p class="perfil-card-nome">' + esc(item.nome) + "</p>" +
-        (item.valor !== null ? '<p class="perfil-card-valor">Valor sugerido: <b>' + moeda(item.valor) + "</b></p>" : "") +
         selo +
         (naLista ? '<br><button type="button" class="perfil-ver" data-ver-presente="' + esc(item.id) + '">Ver na lista</button>' : "") +
       "</div></div>";
@@ -978,8 +970,6 @@ function cardHTML(p) {
         '" aria-label="Ver detalhes de ' + esc(p.nome) + '"><span class="card-nome">' + esc(p.nome) + "</span></button>" +
     "</div>" +
     '<div class="card-rodape">' +
-      (p.valor !== null && p.valor !== undefined && p.valor !== ""
-        ? '<p class="card-valor"><span>Valor sugerido</span><b>' + moeda(p.valor) + "</b></p>" : "") +
       (reservado
         ? '<p class="escolhido-aviso">' + ICONE_CORACAO + "Escolhido</p>"
         : '<button type="button" class="btn btn-oliva" data-escolher="' + esc(p.id) +
@@ -1006,8 +996,6 @@ function abrirDetalhe(id) {
       (categoria ? '<p class="detalhe-categoria">' + esc(categoria) + "</p>" : "") +
       '<h3 id="modal-titulo">' + esc(p.nome) + "</h3>" +
       ((p.descricao || "").trim() ? '<p class="detalhe-descricao">' + esc(p.descricao.trim()) + "</p>" : "") +
-      (p.valor !== null && p.valor !== undefined && p.valor !== ""
-        ? '<p class="detalhe-valor"><span>Valor sugerido</span><b>' + moeda(p.valor) + "</b></p>" : "") +
       (reservado
         ? '<p class="escolhido-aviso">' + ICONE_CORACAO + (meu ? "Este é o seu presente 💚" : "Este presente já foi escolhido") + "</p>"
         : '<button type="button" class="btn btn-oliva" id="btn-detalhe-escolher" aria-label="Escolher o presente ' +
@@ -1051,7 +1039,7 @@ function renderizarLista() {
       '<div class="card skeleton"><div class="card-foto"></div><div class="card-corpo">' +
       '<div class="linha-falsa" style="width:42%"></div><div class="linha-falsa" style="width:88%"></div>' +
       '<div class="linha-falsa" style="width:64%"></div></div>' +
-      '<div class="card-rodape"><div class="linha-falsa" style="width:56%"></div>' +
+      '<div class="card-rodape">' +
       '<div class="linha-falsa" style="width:100%;height:40px;border-radius:999px;margin:0"></div></div>' +
       "</div>").join("") + "</div>";
     return;

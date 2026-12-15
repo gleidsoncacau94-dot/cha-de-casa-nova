@@ -350,6 +350,30 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .ultimas b{font-weight:500;color:var(--olive-dark)}
 .ultimas small{color:var(--texto-suave)}
 .vazio-admin{color:var(--texto-suave);font-style:italic;font-family:var(--serif);font-size:1.15rem;padding:10px 0}
+/* ---------- convidados (só no painel) ---------- */
+.conv-resumo{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:6px 0 18px}
+@media(min-width:760px){.conv-resumo{grid-template-columns:repeat(5,1fr)}}
+.conv-resumo .stat{padding:16px 10px}
+.conv-resumo .stat b{font-size:1.9rem}
+.conv-aviso{background:#fdf6e3;border:1px solid #ead9a0;color:#6b5a1e;border-radius:12px;
+  padding:12px 16px;font-size:.92rem;line-height:1.5;margin-bottom:16px}
+.conv-regra{color:var(--texto-suave);font-size:.88rem;line-height:1.55;margin-bottom:8px}
+.conv-familia{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--linha);flex-wrap:wrap}
+.conv-familia:last-child{border-bottom:none}
+.conv-num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--olive-soft);color:var(--olive-dark);
+  display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.92rem;margin-top:2px}
+.conv-info{flex:1;min-width:210px}
+.conv-info b.responsavel{font-family:var(--serif);font-size:1.22rem;font-weight:600;color:var(--olive-dark)}
+.conv-info .membros{color:var(--texto-suave);font-size:.95rem}
+.conv-info .qtd{color:var(--salvia);font-size:.85rem;white-space:nowrap}
+.conv-detalhes{margin-top:6px;color:var(--texto-suave);font-size:.9rem;line-height:1.55}
+.conv-repetido{margin-top:6px;color:#8a6d1a;font-size:.86rem;font-weight:500}
+.conv-status{flex:none;max-width:100%}
+.etiqueta.st-nao{background:#f1efe9;color:var(--texto-suave);border:1px solid var(--linha)}
+.etiqueta.st-perfil{background:#fdf6e3;color:#6b5a1e;border:1px solid #ead9a0}
+.etiqueta.st-escolheu{background:var(--olive-soft);color:var(--olive-dark);border:1px solid var(--areia)}
+.conv-fora{margin-top:22px;border-top:1px dashed var(--linha);padding-top:16px}
+.conv-fora h4{font-family:var(--serif);font-size:1.25rem;color:var(--olive-dark);margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -469,6 +493,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
       <h3>Últimas reservas</h3>
       <p class="painel-sub">Quem escolheu presente recentemente.</p>
       <div id="admin-ultimas"></div>
+    </div>
+
+    <div class="painel" id="painel-convidados">
+      <h3>Convidados</h3>
+      <p class="painel-sub">Quem já entrou no site, quem já escolheu o presente e quem ainda falta.</p>
+      <div id="admin-convidados"></div>
     </div>
 
     <div class="painel">
@@ -658,6 +688,43 @@ function marcarPerfilPulado() {
   try { sessionStorage.setItem(PERFIL_PULOU_CHAVE, "1"); } catch (e) {}
 }
 let meusIdsCache = new Set();
+/* Registro do perfil no servidor (só os anfitriões veem, no painel):
+   fire-and-forget — se a rede/migração falhar, o convidado nem percebe.
+   A marca "já registrei nesta sessão" só é gravada DEPOIS que a RPC
+   responde sucesso; se falhar, a próxima ação do convidado (criar
+   perfil, reservar, recarregar) tenta de novo — no máximo uma
+   tentativa por ação, e nunca duas ao mesmo tempo para o mesmo nome.
+   Criar perfil força o registro mesmo se já houver marca da sessão. */
+const PERFIL_REGISTRADO_CHAVE = "cha_perfil_registrado_sessao";
+const perfilRegistroEmAndamento = new Set();
+const perfilRegistradoMemoria = new Set();
+function registrarPerfilNoServidor(nome, forcar) {
+  let chave = "";
+  try {
+    const limpo = String(nome || "").trim();
+    if (!supabase || limpo.length < 2) return;
+    chave = semAcento(limpo).replace(/\s+/g, " ").trim();
+    if (!forcar) {
+      if (perfilRegistradoMemoria.has(chave)) return;
+      try { if (sessionStorage.getItem(PERFIL_REGISTRADO_CHAVE) === chave) return; } catch (e) {}
+    }
+    if (perfilRegistroEmAndamento.has(chave)) return;
+    perfilRegistroEmAndamento.add(chave);
+    supabase.rpc("cha_registrar_perfil", { p_nome: limpo }).then((res) => {
+      perfilRegistroEmAndamento.delete(chave);
+      const falhou = !res || res.error || res.data === false ||
+        (res.data && typeof res.data === "object" && res.data.ok === false);
+      if (!falhou) {
+        perfilRegistradoMemoria.add(chave);
+        try { sessionStorage.setItem(PERFIL_REGISTRADO_CHAVE, chave); } catch (e) {}
+      }
+      /* se falhou: sem marca — a próxima ação tenta de novo */
+    }, () => { perfilRegistroEmAndamento.delete(chave); });
+  } catch (e) {
+    if (chave) perfilRegistroEmAndamento.delete(chave);
+    /* nunca trava o convidado */
+  }
+}
 function lerPerfil() {
   try {
     const bruto = localStorage.getItem(PERFIL_CHAVE);
@@ -694,6 +761,7 @@ function registrarNoPerfil(nome, p) {
   const salvou = salvarPerfil(perfil);
   atualizarMeusIds();
   renderizarPerfilHero();
+  registrarPerfilNoServidor(nome);
   return salvou;
 }
 const ICONE_PESSOA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>';
@@ -730,7 +798,7 @@ function abrirCriarPerfil() {
       '<div class="perfil-avatar-grande" aria-hidden="true">?</div>' +
       '<p class="eyebrow">Seu perfil neste celular</p>' +
       '<h3 id="modal-titulo">Olá! Como você se chama?</h3>' +
-      '<p class="modal-texto">Diga seu nome para criarmos seu perfil neste celular e guardar o presente que você escolher.</p>' +
+      '<p class="modal-texto">Diga seu nome para criarmos seu perfil neste celular, guardar o presente que você escolher e avisar os anfitriões que você entrou. Seu nome não aparece para os outros convidados.</p>' +
     "</div>" +
     '<div class="campo">' +
       '<label for="perfil-nome">Seu nome</label>' +
@@ -757,6 +825,7 @@ function abrirCriarPerfil() {
     fecharModalAtual = null;
     atualizarMeusIds();
     renderizarPerfilHero();
+    registrarPerfilNoServidor(nome, true);
     toast("Perfil criado 💚");
     abrirPerfil();
   };
@@ -1275,6 +1344,272 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("focus", () => { if (supabase && carregou) buscarPresentes().catch(() => {}); });
 
+
+/* ===================== convidados (só painel #admin) ===================== */
+/* CONVIDADOS_LOGIC_START */
+/* Lista das 39 famílias: primeiro nome = responsável. Renderizada SÓ no
+   painel dos anfitriões; status/quem reservou vem apenas da RPC admin. */
+const FAMILIAS_CONVIDADAS = [
+  { membros: ["Ozeias", "Rosa", "Daniel"], quantidade: 3 },
+  { membros: ["Henrique", "Fran"], quantidade: 2 },
+  { membros: ["Jucileide", "Angelino"], quantidade: 2 },
+  { membros: ["Israel", "Julia"], quantidade: 2 },
+  { membros: ["Rafael", "esposa"], quantidade: 2 },
+  { membros: ["Raquel", "Alencar", "Rebeca"], quantidade: 3 },
+  { membros: ["Norma", "Raimundo"], quantidade: 2 },
+  { membros: ["André"], quantidade: 1 },
+  { membros: ["Alisson", "Tatiane"], quantidade: 2 },
+  { membros: ["Marta", "Rayssa", "Geraldo"], quantidade: 3 },
+  { membros: ["Benedita", "Naiara"], quantidade: 2 },
+  { membros: ["Naiane", "Erisson"], quantidade: 2 },
+  { membros: ["Kelma"], quantidade: 1 },
+  { membros: ["Laisa", "Levi"], quantidade: 2 },
+  { membros: ["Gleidson", "Raquel"], quantidade: 2 },
+  { membros: ["Vitoria"], quantidade: 1 },
+  { membros: ["Kauan"], quantidade: 1 },
+  { membros: ["Hevillyn", "Pedro"], quantidade: 2 },
+  { membros: ["Fati", "Marcelo", "Eva"], quantidade: 3 },
+  { membros: ["Duda"], quantidade: 1 },
+  { membros: ["Darlison"], quantidade: 1 },
+  { membros: ["Pastor", "Lourdes"], quantidade: 2 },
+  { membros: ["Isaque", "Sarah"], quantidade: 2 },
+  { membros: ["Luciano", "Maria"], quantidade: 2 },
+  { membros: ["Deivila", "Gabriel"], quantidade: 2 },
+  { membros: ["Agatha"], quantidade: 1 },
+  { membros: ["Rosa"], quantidade: 1 },
+  { membros: ["Julia"], quantidade: 1 },
+  { membros: ["Gabi", "Emidio"], quantidade: 2 },
+  { membros: ["Amanda", "Mateus"], quantidade: 2 },
+  { membros: ["Eli", "Hyandra", "Lis", "Louise"], quantidade: 4 },
+  { membros: ["Danila", "Elieser", "Elen", "Elisa"], quantidade: 4 },
+  { membros: ["Ian", "Yngrid", "Yanca"], quantidade: 3 },
+  { membros: ["Monica", "Ronaldo"], quantidade: 2 },
+  { membros: ["Gabriel", "Raniely"], quantidade: 2 },
+  { membros: ["Peu"], quantidade: 1 },
+  { membros: ["Gabriel", "Jennifer"], quantidade: 2 },
+  { membros: ["Samya", "Kalebe"], quantidade: 2 },
+  { membros: ["Manu", "Kezia"], quantidade: 2 }
+];
+/* Papéis, não nomes: nunca casam com um nome digitado. */
+const PAPEIS_CONVIDADOS = new Set(["esposa", "pastor"]);
+function normalizarNomeConvidado(v) {
+  return String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z\s'-]/g, " ").replace(/\s+/g, " ").trim();
+}
+function primeiroNomeConvidado(v) {
+  const n = normalizarNomeConvidado(v);
+  /* nome composto com hífen casa pelo primeiro token: "Maria-Clara" -> maria */
+  return n ? (n.split(/[\s-]+/).filter(Boolean)[0] || "") : "";
+}
+/* Nome completo normalizado = identidade da pessoa para deduplicar:
+   "Rosa  Silva", "rosa silva" e "Maria-Clara Silva"/"Maria Clara Silva"
+   são a mesma entrada; "Rosa" e "Rosa Silva" são entradas distintas. */
+function nomeCompletoConvidado(v) {
+  return normalizarNomeConvidado(v).replace(/-/g, " ").replace(/\s+/g, " ").trim();
+}
+/* Casa perfis/reservas com as famílias.
+   Regra: vale o PRIMEIRO nome, sem acento/caixa ("Rosa Silva" -> Rosa).
+   Antes de atribuir, deduplica por NOME COMPLETO normalizado: a mesma
+   pessoa reservando 2 presentes (ou com 2 perfis idênticos) é UMA
+   unidade e marca UMA família, com os presentes listados nela — nunca
+   consome uma segunda família de nome repetido. Pessoas diferentes com
+   o mesmo primeiro nome ("Rosa Silva" x "Rosa Souza") seguem a regra de
+   sempre: entradas em ordem cronológica, cada unidade vai para a
+   primeira família, na ordem da lista, que ainda não tenha entrada
+   DAQUELE TIPO daquele primeiro nome — assim perfil e reserva da mesma
+   pessoa caem na mesma família, e a segunda Rosa cai na próxima família
+   com Rosa (com o aviso ⚠️). Excedente além das famílias com aquele
+   nome e nomes fora da lista vão para "fora".
+   Limite inerente: duas pessoas distintas com o nome completo idêntico
+   (ex.: duas "Rosa", sem sobrenome) são indistinguíveis e contam como
+   uma só — a segunda família fica como "ainda não entrou". */
+function analisarConvidados(familias, perfis, reservas) {
+  const fams = familias.map((f, i) => ({
+    numero: i + 1, membros: f.membros.slice(), quantidade: f.quantidade,
+    entradas: [], repetido: false, status: "nao_entrou", presentesEscolhidos: []
+  }));
+  const contagem = {};
+  fams.forEach((f) => {
+    const vistos = new Set();
+    f.membros.forEach((m) => {
+      const primeiro = primeiroNomeConvidado(m);
+      if (primeiro && !PAPEIS_CONVIDADOS.has(primeiro) && !vistos.has(primeiro)) {
+        vistos.add(primeiro);
+        contagem[primeiro] = (contagem[primeiro] || 0) + 1;
+      }
+    });
+  });
+  const entradas = [];
+  (perfis || []).forEach((pf) => {
+    if (pf && pf.nome) entradas.push({ tipo: "perfil", nome: String(pf.nome), quando: pf.criado_em || "", presente: "" });
+  });
+  (reservas || []).forEach((r) => {
+    if (r && r.nome) entradas.push({ tipo: "reserva", nome: String(r.nome), quando: r.criado_em || "", presente: r.presente_nome || r.presente || "" });
+  });
+  entradas.sort((a, b) => {
+    const ta = Date.parse(a.quando) || 0, tb = Date.parse(b.quando) || 0;
+    if (ta !== tb) return ta - tb;
+    if (a.tipo !== b.tipo) return a.tipo === "perfil" ? -1 : 1;
+    return a.nome.localeCompare(b.nome);
+  });
+  /* Deduplica por nome completo normalizado ANTES de atribuir: todas as
+     entradas da mesma pessoa (perfis + reservas) formam uma unidade, na
+     ordem da primeira entrada dela. */
+  const unidades = [];
+  const unidadePorNome = new Map();
+  entradas.forEach((e) => {
+    const chave = nomeCompletoConvidado(e.nome);
+    let unidade = unidadePorNome.get(chave);
+    if (!unidade) {
+      unidade = { nome: e.nome, entradas: [] };
+      unidadePorNome.set(chave, unidade);
+      unidades.push(unidade);
+    }
+    unidade.entradas.push(e);
+  });
+  const fora = [];
+  unidades.forEach((unidade) => {
+    const primeiro = primeiroNomeConvidado(unidade.nome);
+    if (!primeiro || PAPEIS_CONVIDADOS.has(primeiro)) {
+      unidade.entradas.forEach((e) => fora.push(Object.assign({}, e, { motivo: "fora_da_lista" })));
+      return;
+    }
+    const candidatas = fams.filter((f) =>
+      f.membros.some((m) => primeiroNomeConvidado(m) === primeiro));
+    if (!candidatas.length) {
+      unidade.entradas.forEach((e) => fora.push(Object.assign({}, e, { motivo: "fora_da_lista" })));
+      return;
+    }
+    /* Família serve para um conjunto de entradas se, para cada tipo
+       presente nele, ela ainda não tem entrada daquele tipo com este
+       primeiro nome (de outra pessoa). */
+    const servePara = (f, lista) => {
+      const tipos = Array.from(new Set(lista.map((e) => e.tipo)));
+      return tipos.every((tipo) =>
+        !f.entradas.some((x) => x.tipo === tipo && primeiroNomeConvidado(x.nome) === primeiro));
+    };
+    const atribuir = (alvo, lista) => {
+      lista.forEach((e) => alvo.entradas.push(e));
+      if (contagem[primeiro] > 1) alvo.repetido = true;
+    };
+    /* Primeiro tenta a unidade inteira numa família só (perfil + todas
+       as reservas da mesma pessoa juntas). Se nenhuma família comporta
+       a unidade inteira, atribui por tipo — mas cada tipo continua
+       deduplicado: as 2 reservas da mesma pessoa nunca se separam nem
+       consomem duas famílias. */
+    const alvoInteiro = candidatas.find((f) => servePara(f, unidade.entradas));
+    if (alvoInteiro) {
+      atribuir(alvoInteiro, unidade.entradas);
+      return;
+    }
+    const tiposEmOrdem = [];
+    unidade.entradas.forEach((e) => { if (!tiposEmOrdem.includes(e.tipo)) tiposEmOrdem.push(e.tipo); });
+    tiposEmOrdem.forEach((tipo) => {
+      const lista = unidade.entradas.filter((e) => e.tipo === tipo);
+      const alvo = candidatas.find((f) => servePara(f, lista));
+      if (!alvo) {
+        lista.forEach((e) => fora.push(Object.assign({}, e, { motivo: "repetido_excedente" })));
+        return;
+      }
+      atribuir(alvo, lista);
+    });
+  });
+  fams.forEach((f) => {
+    f.presentesEscolhidos = Array.from(new Set(
+      f.entradas.filter((e) => e.tipo === "reserva").map((e) => e.presente).filter(Boolean)));
+    f.status = f.entradas.some((e) => e.tipo === "reserva") ? "escolheu"
+      : f.entradas.length ? "perfil" : "nao_entrou";
+  });
+  const resumo = {
+    familias: fams.length,
+    convidados: fams.reduce((t, f) => t + f.quantidade, 0),
+    entraram: fams.filter((f) => f.status !== "nao_entrou").length,
+    escolheram: fams.filter((f) => f.status === "escolheu").length,
+    faltam: fams.filter((f) => f.status === "nao_entrou").length
+  };
+  return { familias: fams, fora: fora, resumo: resumo };
+}
+/* CONVIDADOS_LOGIC_END */
+
+let convidadosDados = null;
+let convidadosMigracaoPendente = false;
+
+function renderizarConvidados() {
+  const el = $("#admin-convidados");
+  if (!el || !dashboard) return;
+  const perfis = (convidadosDados && Array.isArray(convidadosDados.perfis)) ? convidadosDados.perfis : [];
+  let reservas = (convidadosDados && Array.isArray(convidadosDados.reservas)) ? convidadosDados.reservas : null;
+  if (!reservas) {
+    /* sem a migração, as reservas do dashboard já refletem no status */
+    reservas = (dashboard.presentes || [])
+      .filter((p) => p.reserva_nome)
+      .map((p) => ({ nome: p.reserva_nome, presente_nome: p.nome, criado_em: p.reserva_em }));
+  }
+  const r = analisarConvidados(FAMILIAS_CONVIDADAS, perfis, reservas);
+  const rotuloStatus = (f) => f.status === "escolheu"
+    ? "Escolheu: " + (f.presentesEscolhidos.join(", ") || "presente")
+    : f.status === "perfil" ? "Criou o perfil — falta escolher o presente"
+    : "Ainda não entrou";
+  const classeStatus = (f) => f.status === "escolheu" ? "st-escolheu"
+    : f.status === "perfil" ? "st-perfil" : "st-nao";
+  const detalheEntrada = (e) => {
+    const quando = e.quando ? " em " + formatarDataHora(e.quando) : "";
+    return e.tipo === "reserva"
+      ? esc(e.nome) + " escolheu <b>" + esc(e.presente || "um presente") + "</b>" + esc(quando)
+      : esc(e.nome) + " criou o perfil" + esc(quando);
+  };
+
+  let html =
+    '<div class="conv-resumo">' +
+    '<div class="stat"><b>' + r.resumo.familias + "</b><span>Famílias</span></div>" +
+    '<div class="stat"><b>' + r.resumo.convidados + "</b><span>Convidados</span></div>" +
+    '<div class="stat"><b>' + r.resumo.entraram + "</b><span>Já entraram</span></div>" +
+    '<div class="stat"><b>' + r.resumo.escolheram + "</b><span>Já escolheram</span></div>" +
+    '<div class="stat"><b>' + r.resumo.faltam + "</b><span>Faltam entrar</span></div>" +
+    "</div>";
+  if (convidadosMigracaoPendente) {
+    html += '<p class="conv-aviso">Registro de perfil no servidor ainda não ativado: ' +
+      "por enquanto aparecem aqui só as reservas já feitas. Para ver também quem criou " +
+      "o perfil e ainda não escolheu, rode o arquivo <b>migracao-convidados.sql</b> no " +
+      "SQL Editor do Supabase (uma vez só) e atualize os dados.</p>";
+  }
+  html += '<p class="conv-regra">Como casamos os nomes: vale o primeiro nome, sem acento ' +
+    "nem caixa (“Rosa Silva” conta como Rosa; “Maria-Clara” conta como Maria). " +
+    "A mesma pessoa (nome completo idêntico) reservando mais de um presente marca uma " +
+    "família só, com os presentes listados nela. Nome repetido na lista (Rosa, Julia, " +
+    "Gabriel, Raquel): cada pessoa vai para a primeira família, na ordem da lista, que " +
+    "ainda não tenha aquela entrada daquele nome — confira as famílias marcadas. " +
+    "“Esposa” e “Pastor” são papéis e não casam com nenhum nome digitado.</p>";
+
+  html += r.familias.map((f) => {
+    const responsavel = f.membros[0] || "";
+    const demais = f.membros.slice(1);
+    const nomes = '<b class="responsavel">' + esc(responsavel) + "</b>" +
+      (demais.length ? ' <span class="membros">e ' + esc(demais.join(", ").replace(/, ([^,]*)$/, " e $1")) + "</span>" : "") +
+      ' <span class="qtd">· ' + f.quantidade + (f.quantidade === 1 ? " pessoa" : " pessoas") + "</span>";
+    const detalhes = f.entradas.length
+      ? '<div class="conv-detalhes">' + f.entradas.map(detalheEntrada).join("<br>") + "</div>"
+      : "";
+    const repetido = f.repetido
+      ? '<p class="conv-repetido">⚠️ Nome repetido na lista — confira se é esta família mesmo.</p>'
+      : "";
+    return '<div class="conv-familia"><span class="conv-num">' + f.numero + "</span>" +
+      '<div class="conv-info">' + nomes + detalhes + repetido + "</div>" +
+      '<span class="etiqueta conv-status ' + classeStatus(f) + '">' + esc(rotuloStatus(f)) + "</span></div>";
+  }).join("");
+
+  if (r.fora.length) {
+    html += '<div class="conv-fora"><h4>Entraram mas não estão na lista</h4>' +
+      '<p class="painel-sub">Perfil ou reserva com nome que não casou com nenhuma família.</p>' +
+      '<ul class="ultimas">' + r.fora.map((e) =>
+        "<li><span>" + detalheEntrada(e) +
+        (e.motivo === "repetido_excedente" ? ' <small>(nome repetido além das famílias da lista — confira)</small>' : "") +
+        "</span><small>" + esc(formatarDataHora(e.quando)) + "</small></li>").join("") +
+      "</ul></div>";
+  }
+  el.innerHTML = html;
+}
+
 /* ---------- admin ---------- */
 let codigoAdmin = sessionStorage.getItem("cha_admin_codigo") || "";
 let dashboard = null;
@@ -1307,6 +1642,20 @@ async function carregarDashboard() {
   const dados = await rpcAdmin("dashboard", {});
   if (!dados || !dados.ok) throw new Error("codigo_invalido");
   dashboard = dados;
+  try {
+    const conv = await rpcAdmin("convidados", {});
+    if (conv && conv.ok) {
+      convidadosDados = conv;
+      convidadosMigracaoPendente = false;
+    } else {
+      /* ação ainda não existe no servidor: migração pendente */
+      convidadosDados = null;
+      convidadosMigracaoPendente = true;
+    }
+  } catch (e) {
+    convidadosDados = null;
+    convidadosMigracaoPendente = true;
+  }
   renderizarDashboard();
   preencherFormConfig();
 }
@@ -1330,6 +1679,8 @@ function renderizarDashboard() {
     '<div class="stat"><b>' + disponiveis + "</b><span>Disponíveis</span></div>" +
     '<div class="stat"><b>' + reservados + "</b><span>Reservados</span></div>" +
     '<div class="stat"><b>' + percentual + '%</b><span>Escolhidos</span></div>';
+
+  renderizarConvidados();
 
   const ultimas = dashboard.ultimas_reservas || [];
   $("#admin-ultimas").innerHTML = ultimas.length
@@ -1577,7 +1928,10 @@ function limparAdmin() {
   configFormPreenchido = false;
   configFormTocado = false;
   sessionStorage.removeItem("cha_admin_codigo");
+  convidadosDados = null;
+  convidadosMigracaoPendente = false;
   $("#admin-stats").innerHTML = "";
+  $("#admin-convidados").innerHTML = "";
   $("#admin-ultimas").innerHTML = "";
   $("#admin-presentes").innerHTML = "";
   $("#painel-form-presente").classList.add("oculto");
@@ -1636,6 +1990,8 @@ async function aplicarRota() {
       }
     } else mostrarAdminLogado(false);
   } else {
+    const perfilExistente = lerPerfil();
+    if (perfilExistente) registrarPerfilNoServidor(perfilExistente.nome);
     if (location.hash === "#lista") {
       setTimeout(() => document.getElementById("lista").scrollIntoView({ behavior: "smooth" }), 60);
     }

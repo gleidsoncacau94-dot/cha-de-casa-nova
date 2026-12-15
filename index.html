@@ -523,7 +523,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
             <datalist id="categorias-sugeridas">
               <option value="Cozinha"></option><option value="Eletrodomésticos"></option><option value="Quarto"></option>
               <option value="Banheiro"></option><option value="Sala"></option><option value="Lavanderia"></option>
-              <option value="Decoração"></option><option value="Utilidades domésticas"></option>
+              <option value="Decoração"></option><option value="Utilidades domésticas"></option><option value="Pix"></option>
             </datalist>
           </div>
           <div class="campo larga"><label for="fp-descricao">Descrição curta</label><textarea id="fp-descricao" placeholder="Ex.: Antiaderente, 5 peças, cor creme"></textarea></div>
@@ -590,6 +590,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 
 <script>
 const SUPABASE_URL = "https://klenzwbcydvcjnjyjjly.supabase.co";
+// Chave Pix dos presentes em Pix (publica por design, igual ao QR Code da foto).
+const CHAVE_PIX = "09249309341";
 const SUPABASE_ANON_KEY = "sb_publishable__Co8ROADUg7lj3xehEgchQ_J1oR1H8H";
 
 const configurado = !SUPABASE_URL.startsWith("__SUPABASE") && !SUPABASE_ANON_KEY.startsWith("__SUPABASE");
@@ -1065,6 +1067,9 @@ function abrirDetalhe(id) {
       (categoria ? '<p class="detalhe-categoria">' + esc(categoria) + "</p>" : "") +
       '<h3 id="modal-titulo">' + esc(p.nome) + "</h3>" +
       ((p.descricao || "").trim() ? '<p class="detalhe-descricao">' + esc(p.descricao.trim()) + "</p>" : "") +
+      (categoria === "Pix"
+        ? '<button type="button" class="btn btn-linha" id="btn-copiar-pix">Copiar chave Pix</button>'
+        : "") +
       (reservado
         ? '<p class="escolhido-aviso">' + ICONE_CORACAO + (meu ? "Este é o seu presente 💚" : "Este presente já foi escolhido") + "</p>"
         : '<button type="button" class="btn btn-oliva" id="btn-detalhe-escolher" aria-label="Escolher o presente ' +
@@ -1073,6 +1078,23 @@ function abrirDetalhe(id) {
   caixa.classList.add("modal-detalhe");
   const btn = caixa.querySelector("#btn-detalhe-escolher");
   if (btn) btn.addEventListener("click", () => abrirReserva(p.id));
+  const btnPix = caixa.querySelector("#btn-copiar-pix");
+  if (btnPix) btnPix.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(CHAVE_PIX);
+      toast("Chave Pix copiada!");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = CHAVE_PIX;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
+      ta.remove();
+      toast(ok ? "Chave Pix copiada!" : "Não consegui copiar — escaneie o QR Code da foto.");
+    }
+  });
 }
 
 function observarReveal() {

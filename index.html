@@ -288,6 +288,24 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .detalhe-categoria{font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;color:var(--salvia);font-weight:600}
 .detalhe-corpo h3{margin:8px 0 10px}
 .detalhe-descricao{color:var(--texto-suave)}
+.pix-acoes{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+.modal .pix-acoes .btn{margin-top:0}
+
+/* ---------- camada do QR Code Pix (por cima do detalhe) ---------- */
+.qr-fundo{position:fixed;inset:0;background:rgba(39,79,34,.55);backdrop-filter:blur(5px);z-index:70;
+  display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s}
+.qr-fundo.aberto{opacity:1}
+.qr-caixa{background:#fff;width:min(420px,100%);max-height:calc(100dvh - 40px);overflow-y:auto;border-radius:24px;
+  padding:30px 24px 24px;position:relative;text-align:center;box-shadow:var(--sombra);
+  transform:translateY(18px);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.qr-fundo.aberto .qr-caixa{transform:none}
+.qr-caixa h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);font-size:1.7rem;margin:0 34px 6px}
+.qr-instrucao{color:var(--texto-suave)}
+.qr-moldura{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:18px;margin-top:18px}
+.qr-moldura img{display:block;margin:0 auto;max-width:100%;max-height:min(58dvh,400px);width:auto;height:auto;object-fit:contain}
+.qr-recebedora{margin-top:16px;color:var(--texto-suave);font-size:.95rem}
+.qr-recebedora b{display:block;font-family:var(--serif);font-style:italic;font-weight:500;font-size:1.15rem;color:var(--olive-dark)}
+.qr-caixa .btn{width:100%;margin-top:18px}
 .detalhe-corpo .escolhido-aviso{margin-top:22px;min-height:48px;font-size:.74rem}
 .sucesso-icone{width:84px;height:84px;margin:6px auto 4px}
 .sucesso-icone circle{stroke:var(--olive);stroke-width:1.4;fill:var(--olive-soft);stroke-dasharray:260;stroke-dashoffset:260;animation:desenhar .9s ease forwards}
@@ -586,11 +604,23 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 <div class="modal-fundo oculto" id="modal-fundo" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
   <div class="modal" id="modal-caixa"></div>
 </div>
+<div class="qr-fundo oculto" id="qr-fundo" role="dialog" aria-modal="true" aria-labelledby="qr-titulo">
+  <div class="qr-caixa">
+    <button type="button" class="modal-fechar" id="qr-fechar-x" aria-label="Fechar QR Code Pix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    <h3 id="qr-titulo">QR Code Pix</h3>
+    <p class="qr-instrucao">Aponte a câmera do seu banco para escanear</p>
+    <div class="qr-moldura">
+      <img src="img/pix-qr.jpg" alt="QR Code Pix para pagamento" id="qr-imagem">
+    </div>
+    <p class="qr-recebedora">Recebedora<b>Yasmin Alves da Silva</b></p>
+    <button type="button" class="btn btn-linha" id="qr-fechar" aria-label="Fechar QR Code Pix e voltar ao presente">Fechar</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 const SUPABASE_URL = "https://klenzwbcydvcjnjyjjly.supabase.co";
-// Chave Pix dos presentes em Pix (publica por design, igual ao QR Code da foto).
+// Chave Pix dos presentes em Pix (publica por design, igual ao QR Code do botão "QR Code Pix").
 const CHAVE_PIX = "09249309341";
 const SUPABASE_ANON_KEY = "sb_publishable__Co8ROADUg7lj3xehEgchQ_J1oR1H8H";
 
@@ -638,6 +668,7 @@ let modalTravado = false;
 function abrirModal(html) {
   modalToken++;
   modalTravado = false;
+  fecharQrPix(true);
   const fundo = $("#modal-fundo"), caixa = $("#modal-caixa");
   caixa.className = "modal";
   caixa.innerHTML = html;
@@ -650,6 +681,7 @@ function abrirModal(html) {
 }
 function fecharModal() {
   if (modalTravado) return;
+  fecharQrPix(true);
   const token = modalToken;
   const fundo = $("#modal-fundo");
   fundo.classList.remove("aberto");
@@ -662,7 +694,36 @@ function fecharModal() {
   if (fecharModalAtual) { const f = fecharModalAtual; fecharModalAtual = null; f(); }
 }
 $("#modal-fundo").addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharModal(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#modal-fundo").classList.contains("oculto")) fecharModal(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (!$("#qr-fundo").classList.contains("oculto")) fecharQrPix();
+  else if (!$("#modal-fundo").classList.contains("oculto")) fecharModal();
+});
+
+/* ---------- camada do QR Code Pix (fecha sem fechar o detalhe) ---------- */
+let qrToken = 0;
+function abrirQrPix() {
+  qrToken++;
+  const fundo = $("#qr-fundo");
+  fundo.classList.remove("oculto");
+  requestAnimationFrame(() => fundo.classList.add("aberto"));
+  setTimeout(() => $("#qr-fechar-x").focus(), 80);
+}
+function fecharQrPix(imediato) {
+  const fundo = $("#qr-fundo");
+  if (!fundo || fundo.classList.contains("oculto")) return;
+  const token = ++qrToken;
+  fundo.classList.remove("aberto");
+  if (imediato) fundo.classList.add("oculto");
+  else setTimeout(() => { if (token === qrToken) fundo.classList.add("oculto"); }, 300);
+  if (!imediato) {
+    const btn = document.querySelector("#btn-qr-pix");
+    if (btn) btn.focus();
+  }
+}
+$("#qr-fundo").addEventListener("click", (e) => { if (e.target === e.currentTarget) fecharQrPix(); });
+$("#qr-fechar").addEventListener("click", () => fecharQrPix());
+$("#qr-fechar-x").addEventListener("click", () => fecharQrPix());
 const botaoFechar = '<button class="modal-fechar" aria-label="Fechar" onclick="fecharModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5 5 19"/></svg></button>';
 
 function confirmar(titulo, texto, rotuloBotao) {
@@ -1068,7 +1129,10 @@ function abrirDetalhe(id) {
       '<h3 id="modal-titulo">' + esc(p.nome) + "</h3>" +
       ((p.descricao || "").trim() ? '<p class="detalhe-descricao">' + esc(p.descricao.trim()) + "</p>" : "") +
       (categoria === "Pix"
-        ? '<button type="button" class="btn btn-linha" id="btn-copiar-pix">Copiar chave Pix</button>'
+        ? '<div class="pix-acoes">' +
+            '<button type="button" class="btn btn-linha" id="btn-copiar-pix" aria-label="Copiar chave Pix">Copiar chave Pix</button>' +
+            '<button type="button" class="btn btn-linha" id="btn-qr-pix" aria-label="Mostrar QR Code Pix" aria-haspopup="dialog">QR Code Pix</button>' +
+          "</div>"
         : "") +
       (reservado
         ? '<p class="escolhido-aviso">' + ICONE_CORACAO + (meu ? "Este é o seu presente 💚" : "Este presente já foi escolhido") + "</p>"
@@ -1078,6 +1142,8 @@ function abrirDetalhe(id) {
   caixa.classList.add("modal-detalhe");
   const btn = caixa.querySelector("#btn-detalhe-escolher");
   if (btn) btn.addEventListener("click", () => abrirReserva(p.id));
+  const btnQr = caixa.querySelector("#btn-qr-pix");
+  if (btnQr) btnQr.addEventListener("click", abrirQrPix);
   const btnPix = caixa.querySelector("#btn-copiar-pix");
   if (btnPix) btnPix.addEventListener("click", async () => {
     try {
@@ -1092,7 +1158,7 @@ function abrirDetalhe(id) {
       let ok = false;
       try { ok = document.execCommand("copy"); } catch (e2) { ok = false; }
       ta.remove();
-      toast(ok ? "Chave Pix copiada!" : "Não consegui copiar — escaneie o QR Code da foto.");
+      toast(ok ? "Chave Pix copiada!" : "Não consegui copiar — toque em “QR Code Pix” para escanear.");
     }
   });
 }

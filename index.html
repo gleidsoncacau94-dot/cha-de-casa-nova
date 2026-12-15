@@ -289,7 +289,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;color:var(--olive-dark);line-h
 .detalhe-corpo h3{margin:8px 0 10px}
 .detalhe-descricao{color:var(--texto-suave)}
 .pix-acoes{display:flex;flex-direction:column;gap:12px;margin-top:24px}
-.modal .pix-acoes .btn{margin-top:0}
+.modal .pix-acoes .btn{margin-top:0;min-height:54px;font-weight:600;background:var(--olive-soft)}
+.modal-detalhe-pix .detalhe-foto{aspect-ratio:16/7}
 
 /* ---------- camada do QR Code Pix (por cima do detalhe) ---------- */
 .qr-fundo{position:fixed;inset:0;background:rgba(39,79,34,.55);backdrop-filter:blur(5px);z-index:70;
@@ -1115,6 +1116,7 @@ function abrirDetalhe(id) {
   const reservado = p.status === "reservado";
   const meu = meusIdsCache.has(String(p.id));
   const categoria = (p.categoria || "").trim();
+  const ehPix = categoria.toLowerCase() === "pix" || /^pix\b/i.test((p.nome || "").trim());
   const foto = (p.imagem_url || "").trim()
     ? '<img src="' + esc(p.imagem_url.trim()) + '" alt="Foto de ' + esc(p.nome) + '" onerror="this.remove()">'
     : "";
@@ -1128,7 +1130,7 @@ function abrirDetalhe(id) {
       (categoria ? '<p class="detalhe-categoria">' + esc(categoria) + "</p>" : "") +
       '<h3 id="modal-titulo">' + esc(p.nome) + "</h3>" +
       ((p.descricao || "").trim() ? '<p class="detalhe-descricao">' + esc(p.descricao.trim()) + "</p>" : "") +
-      (categoria === "Pix"
+      (ehPix
         ? '<div class="pix-acoes">' +
             '<button type="button" class="btn btn-linha" id="btn-copiar-pix" aria-label="Copiar chave Pix">Copiar chave Pix</button>' +
             '<button type="button" class="btn btn-linha" id="btn-qr-pix" aria-label="Mostrar QR Code Pix" aria-haspopup="dialog">QR Code Pix</button>' +
@@ -1140,6 +1142,7 @@ function abrirDetalhe(id) {
           esc(p.nome) + '">Escolher este presente</button>') +
     "</div>");
   caixa.classList.add("modal-detalhe");
+  if (ehPix) caixa.classList.add("modal-detalhe-pix");
   const btn = caixa.querySelector("#btn-detalhe-escolher");
   if (btn) btn.addEventListener("click", () => abrirReserva(p.id));
   const btnQr = caixa.querySelector("#btn-qr-pix");

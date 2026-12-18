@@ -1438,7 +1438,7 @@ window.addEventListener("focus", () => { if (supabase && carregou) buscarPresent
 
 /* ===================== convidados (só painel #admin) ===================== */
 /* CONVIDADOS_LOGIC_START */
-/* Lista das 39 famílias: primeiro nome = responsável. Renderizada SÓ no
+/* Lista das 40 famílias: primeiro nome = responsável. Renderizada SÓ no
    painel dos anfitriões; status/quem reservou vem apenas da RPC admin. */
 const FAMILIAS_CONVIDADAS = [
   { membros: ["Ozeias", "Rosa", "Daniel"], quantidade: 3 },
@@ -1479,7 +1479,8 @@ const FAMILIAS_CONVIDADAS = [
   { membros: ["Peu"], quantidade: 1 },
   { membros: ["Gabriel", "Jennifer"], quantidade: 2 },
   { membros: ["Samya", "Kalebe"], quantidade: 2 },
-  { membros: ["Manu", "Kezia"], quantidade: 2 }
+  { membros: ["Manu", "Kezia"], quantidade: 2 },
+  { membros: ["Emilly", "Davi"], quantidade: 2 }
 ];
 /* Papéis, não nomes: nunca casam com um nome digitado. */
 const PAPEIS_CONVIDADOS = new Set(["esposa", "pastor"]);
